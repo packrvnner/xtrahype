@@ -1,6 +1,6 @@
 # Xtrahype
 
-Source code behind [xtrahype.xyz](https://xtrahype.xyz) (formerly Liquid Reserve): the smart contracts on Elysium
+Source code behind [xtrahype.xyz](https://xtrahype.xyz): the smart contracts on Elysium
 (chain 99901) and HyperEVM (chain 999), their tests, the bot that runs the routine steps, and the
 website.
 
