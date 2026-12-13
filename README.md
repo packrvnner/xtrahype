@@ -211,6 +211,18 @@ to its Sourcify page. The same list, for programs, is
 | KNTQ staking queue | [`0x14e2EdfBc51c94dba6b858c6B3dF5b2227A5E74C`](https://repo.sourcify.dev/99901/0x14e2EdfBc51c94dba6b858c6B3dF5b2227A5E74C) | [`KntqStakeQueue`](src/staking/KntqStakeQueue.sol) | In use |
 | Per-batch box used by the queue | [`0xdD42ca8F3550153bCCC22855D9DE47724FcC9443`](https://repo.sourcify.dev/99901/0xdD42ca8F3550153bCCC22855D9DE47724FcC9443) | [`StakeBox`](src/staking/KntqStakeQueue.sol) | In use |
 
+### Xtrahype pool hook and its price reference, Elysium (99901)
+
+The hook of Xtrahype's own Uniswap v4 pool (USDC/WHYPE, dynamic fee, tick spacing 10, pool id
+`0x079a6a5ec2aa0afd371fd5a4eaf55b7153d85c249be6f15087a804193087e1a1`) and the contracts its fee reads. These three
+are not yet checked on Sourcify; the source here is the source they were created from. Unaudited.
+
+| What | Address | Contract | Status |
+|---|---|---|---|
+| Pool hook (dynamic LP fee: base, size and drift fees; `getCurrentFee` gives the exact fee of a swap) | `0xA38Bd13327A704cf2e48f7B2b27d6a7A20e42080` | [`XtraHook`](src/dex/XtraHook.sol) | In use |
+| Reference price (600 s average of Aerodrome's USDC/WHYPE pool, held within 0.5% of Hyperliquid's price) | `0x23273Bb656cB1Aab2c5B55de283cE1A52C3fFCbD` | [`XtraHookReference`](src/dex/XtraHookReference.sol) | In use |
+| Hyperliquid HYPE price, relayed from HyperEVM | `0x6491DaB1f567438c137464b03FB1897F213870AE` | [`XlpHlFeed`](src/xlp/XlpHlFeed.sol) | In use |
+
 ### HyperEVM (999)
 
 | What | Address | Contract | Status |
