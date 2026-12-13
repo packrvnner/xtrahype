@@ -1,6 +1,6 @@
-# Liquid Reserve
+# Xtrahype
 
-Source code behind [liquidreserve.xyz](https://liquidreserve.xyz): the smart contracts on Elysium
+Source code behind [xtrahype.xyz](https://xtrahype.xyz) (formerly Liquid Reserve): the smart contracts on Elysium
 (chain 99901) and HyperEVM (chain 999), their tests, the bot that runs the routine steps, and the
 website.
 
@@ -36,7 +36,7 @@ from the code here. The section [Check it yourself](#check-it-yourself) says how
   already provide liquidity in. Three (e/acc, VOLTA, NEST) are the only liquidity in a pool of their
   own. [`script/token-vaults-data.py`](script/token-vaults-data.py) built and rehearsed their launch,
   and [`token-vaults-launch-data.json`](deployments/elysium-99901/token-vaults-launch-data.json)
-  records what was sent. Liquid Reserve has no tie to any of these coins' projects.
+  records what was sent. Xtrahype has no tie to any of these coins' projects.
 - **Hedged vault (a pilot).** [`HedgedVault`](src/hedged/HedgedVault.sol) is on HyperEVM and takes
   USDC. It holds one range of liquidity in the HYPE/USDC pool on Project X, and a short on HYPE on
   Hyperliquid's exchange that is as large as the HYPE it holds, so that its value is built not to
@@ -130,7 +130,7 @@ and closes its short. Withdrawals go on as before.
   If the bot stops, the margin is not topped up and the range is not moved until someone steps in.
   Nothing guarantees that the fees are larger than what price swings, the hedge and funding cost.
 - **Tokenised stocks are other people's tokens.** wANTx and wNVDAx are wrapped xStocks issued by a
-  third party. Liquid Reserve is not connected to the issuer or to the companies named, and the issuer
+  third party. Xtrahype is not connected to the issuer or to the companies named, and the issuer
   restricts where its tokens are offered. Read the issuer's terms.
 - **The bridge.** Moving tokens from Elysium to HyperEVM takes a day or more.
 - **The website and the bot run on hosting services.** This repository cannot prove which code they
@@ -369,7 +369,7 @@ short and margin in line) are sent by a bot.
 
 ## The website
 
-[`site/`](site/) is the source of liquidreserve.xyz: plain HTML, CSS and JavaScript with no build
+[`site/`](site/) is the source of xtrahype.xyz: plain HTML, CSS and JavaScript with no build
 step. [`site/deployment.json`](site/deployment.json) holds the addresses it reads. The key in
 [`site/js/vaultchart.js`](site/js/vaultchart.js) is the public key of the hosted service behind the
 charts. Every visitor's browser receives it. It is not a wallet key.
@@ -410,4 +410,4 @@ to their owners.
 ## Reporting a problem
 
 If you find a fault in a contract, please report it privately before publishing it: send a direct
-message to [@xliquidreserve](https://x.com/xliquidreserve) on X.
+message to [@xtrahypexyz](https://x.com/xtrahypexyz) on X.
