@@ -1,4 +1,4 @@
-# Liquid Reserve keeper
+# Xtrahype keeper
 
 Runs the flywheel on Elysium and HyperEVM. Every contract function it calls is
 public, so the keeper holds no special power over funds. Its one privileged role
