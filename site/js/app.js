@@ -22,8 +22,8 @@ const app = document.getElementById("app");
 const $ = (q) => document.querySelector(q);
 const S = { cfg: null, conn: null, market: null, reserves: null, flywheel: null, transit: null, staking: null, stake: null, kntq: null, hedged: null, oracle: null, heads: null, vaults: null, inbox: null, history: null, updated: 0, errors: {} };
 const link = (chain, kind, v, text) => explorer(S.cfg, chain, kind, v, text);
-const COLOR = { kHYPE: SER[0], sKNTQ: SER[1], "$liquid": SER[2] };
-const TARGET = { kHYPE: 0.4, sKNTQ: 0.4, "$liquid": 0.2 };
+const COLOR = { kHYPE: SER[0], sKNTQ: SER[1], "the coin": SER[2] };
+const TARGET = { kHYPE: 0.4, sKNTQ: 0.4, "the coin": 0.2 };
 
 // ───────────────────────── loading
 async function loadConfig() {
@@ -67,7 +67,7 @@ async function refresh() {
     const stakeP = guard("stake", () => Stake.loadStake(c, S.market, wallet.account)); // HYPE staking (liquidHYPE)
     const kntqP = guard("kntq", () => Kntq.loadKntq(c, S.market, wallet.account)); // KNTQ staking (liquidKNTQ)
     const hedgedP = guard("hedged", () => Hedged.loadHedged(c, wallet.account)); // the hedged vault on HyperEVM (one request there)
-    const dropP = guard("drop", () => Drop.loadDrop(c)); // the $liquid drop (shown once it is live)
+    const dropP = guard("drop", () => Drop.loadDrop(c)); // the coin drop (shown once it is live)
     const poolsP = guard("pools", () => Pools.loadPools(c, wallet.account)); // the reward pools on the staking pages
     const historyP = coinOnly ? guard("history", () => loadHistory(c, S.market)) : undefined;
     const [vaults, inbox, stake, kntq, drop, pools, hedged] = await Promise.all([vaultsP, inboxP, stakeP, kntqP, dropP, poolsP, hedgedP]);
@@ -94,17 +94,17 @@ async function refresh() {
 // ───────────────────────── shell
 function shell() {
   const nav = NAV.map((n) => `<a class="item" data-route="${n.route}" href="${n.href}">${icons[n.icon]}<span>${n.label}</span></a>`).join("");
-  $("#rail").innerHTML = `<a class="brand" href="#/" aria-label="Liquid Reserve home">${mark(40, "rail")}</a>${nav}<div class="spacer"></div><div class="net" id="railnet" title="Connection to Elysium and HyperEVM"><span class="dot"></span><span>RPC</span></div>`;
+  $("#rail").innerHTML = `<a class="brand" href="#/" aria-label="Xtrahype home">${mark(40, "rail")}</a>${nav}<div class="spacer"></div><div class="net" id="railnet" title="Connection to Elysium and HyperEVM"><span class="dot"></span><span>RPC</span></div>`;
   $("#tabbar").innerHTML = nav;
-  $("#topbar").innerHTML = `<a class="tb-brand" href="#/" aria-label="Liquid Reserve home">${mark(28, "tb")}<span class="wordmark"><em>Liquid</em> Reserve</span></a>
+  $("#topbar").innerHTML = `<a class="tb-brand" href="#/" aria-label="Xtrahype home">${mark(28, "tb")}<span class="wordmark"><em>Xtrahype</span></a>
     <div class="ticker" id="ticker" aria-label="Live market data"><div class="track"></div></div>
     <div class="actions">
       <span class="pill netpill" id="net-status"><span class="dot"></span><span>Connecting</span></span>
-      <a class="iconbtn hide-sm" href="${X_URL}" target="_blank" rel="noopener" aria-label="Liquid Reserve on X, @${X_HANDLE}" title="@${X_HANDLE} on X">${icons.x}</a>
+      <a class="iconbtn hide-sm" href="${X_URL}" target="_blank" rel="noopener" aria-label="Xtrahype on X, @${X_HANDLE}" title="@${X_HANDLE} on X">${icons.x}</a>
       <button class="iconbtn" id="theme" type="button" aria-label="Switch between dark and light"></button>
       <button class="btn chrome connect" id="connect" type="button">Connect wallet</button>
     </div>`;
-  $("#foot").innerHTML = `<div style="display:flex;align-items:center;gap:10px">${mark(24, "ft")}<span class="wordmark" style="font-size:19px"><em>Liquid</em> Reserve</span><span class="dim">· $liquid on Elysium</span></div>
+  $("#foot").innerHTML = `<div style="display:flex;align-items:center;gap:10px">${mark(24, "ft")}<span class="wordmark" style="font-size:19px"><em>Xtrahype</span><span class="dim">· the coin on Elysium</span></div>
     <div class="links"><a href="#/docs">Docs</a><a href="#/analytics">Analytics</a><a href="#/docs/contracts">Contracts</a><a href="#/docs/risks">Risks</a><a href="#/docs/brand">Brand</a><a href="${X_URL}" target="_blank" rel="noopener">X · @${X_HANDLE}</a></div>
     <div class="fine">Reserve principal can never be withdrawn. ${D.isLaunched(S.cfg) ? `See <a href="#/docs/security">Security and status</a> for the audit status.` : "The contracts are unaudited; vault deposits are capped until they are."} Nothing here is financial advice; digital assets are risky.</div>`;
   $("#theme").addEventListener("click", () => {
@@ -150,7 +150,7 @@ function paintTicker() {
     if (S.history?.supply) items.push(["BURNED", pct(S.history.burned / S.history.supply, 2), "of supply"]);
     if (S.staking?.streaming) items.push(["STAKING", pct(S.staking.apr), "APR"]);
   }
-  if (isFinite(m.usd["$liquid"])) items.push(["$LIQUID", price(m.usd["$liquid"]), "live on Ascend"]);
+  if (isFinite(m.usd["the coin"])) items.push(["$LIQUID", price(m.usd["the coin"]), "live on Ascend"]);
   else items.push(["$LIQUID", "Pre-launch", "launching on Ascend"]);
   const track = $("#ticker .track"), key = items.map((i) => i[0]).join(",");
   if (key !== tk.key || !track.firstElementChild) {
@@ -205,17 +205,17 @@ function hero() {
   const top = live
     ? `<span class="chip"><b>Live</b> · Elysium + HyperEVM</span><span class="chip">Principal never leaves</span>`
     : coin
-    ? `<span class="chip"><b>Live</b> · $liquid on Ascend</span><span class="chip">$liquid <b>${val(m?.usd["$liquid"], price)}</b></span>`
+    ? `<span class="chip"><b>Live</b> · the coin on Ascend</span><span class="chip">the coin <b>${val(m?.usd["the coin"], price)}</b></span>`
     : `<span class="chip"><b>Pre-launch</b> · launching on Ascend</span><span class="chip">Prices live from Elysium</span>`;
   const bot = live
     ? `<div><div class="label">Locked forever</div><div class="fig">${val(r?.totalUsd, usd)}</div></div><span class="chip">yield waiting <b>${val(r?.pendingUsd, usd)}</b></span>`
     : coin
-    ? `<div><div class="label">Locked in the reserve</div><div class="fig">${val(S.inbox?.pre?.lockedUsd, usd)}</div></div><span class="chip">market cap <b>${val(m?.usd["$liquid"] ? m.usd["$liquid"] * 1e9 : undefined, usd)}</b></span>`
+    ? `<div><div class="label">Locked in the reserve</div><div class="fig">${val(S.inbox?.pre?.lockedUsd, usd)}</div></div><span class="chip">market cap <b>${val(m?.usd["the coin"] ? m.usd["the coin"] * 1e9 : undefined, usd)}</b></span>`
     : `<div><div class="label">HYPE on Elysium</div><div class="fig">${val(m?.usd.HYPE, price)}</div></div><span class="chip">KNTQ <b>${val(m?.usd.KNTQ, price)}</b></span>`;
   const fl = flow(S);
   const lede = fl.full
-    ? `Every trade of <b>$liquid</b> feeds a reserve of staked HYPE that no one can withdraw. Not holders, not the team. Only its yield flows out. A tenth of every fee buys $liquid for the drop; once the drop is full, that tenth is burned.`
-    : `Every trade of <b>$liquid</b> feeds a reserve of staked HYPE and staked KNTQ that no one can withdraw. Not holders, not the team. Only its yield flows out.`;
+    ? `Every trade of <b>the coin</b> feeds a reserve of staked HYPE that no one can withdraw. Not holders, not the team. Only its yield flows out. A tenth of every fee buys the coin for the drop; once the drop is full, that tenth is burned.`
+    : `Every trade of <b>the coin</b> feeds a reserve of staked HYPE and staked KNTQ that no one can withdraw. Not holders, not the team. Only its yield flows out.`;
   return `<section class="hero"><div>
       ${eyebrow(live || coin ? "Live on Elysium" : "Launching on Ascend · Elysium")}
       <h1 class="hero-brand">${mark(96, "hero")}<span><em>Liquid</em><br />Reserve</span></h1>
@@ -236,9 +236,9 @@ function topTiles() {
   const t = D.isLaunched(S.cfg)
     ? [
         ["Total locked", val(S.reserves?.totalUsd, usd), "across both reserves"],
-        ["Supply burned", h?.supply ? pct(h.burned / h.supply, 2) : sk(), h ? `${amount(h.burned)} $liquid` : ""],
+        ["Supply burned", h?.supply ? pct(h.burned / h.supply, 2) : sk(), h ? `${amount(h.burned)} the coin` : ""],
         ["Yield harvested", val(f?.harvestedUsd, usd), "to date"],
-        ["Paid to stakers", val(f?.stakersLr, amount), "$liquid"],
+        ["Paid to stakers", val(f?.stakersLr, amount), "the coin"],
       ]
     : [
         ["HYPE", val(m?.usd.HYPE, price), "Elysium spot"],
@@ -253,10 +253,10 @@ function topTiles() {
 function steps() {
   const fl = flow(S);
   return [
-    ["01", "2%", "Every trade pays in", "A 2% fee on each $liquid trade on Ascend."],
-    ["02", "40%", "Goes to the reserve", "Of $liquid's share of the fee. Another 25% buys and burns, 25% pays holders, 10% goes to the creator."],
+    ["01", "2%", "Every trade pays in", "A 2% fee on each the coin trade on Ascend."],
+    ["02", "40%", "Goes to the reserve", "Of the coin's share of the fee. Another 25% buys and burns, 25% pays holders, 10% goes to the creator."],
     fl.full
-      ? ["03", fl.mix, "Locked, and the drop", `Of that, ${share(fl.khype)} becomes staked HYPE, locked for good: no owner, no withdraw function. ${share(fl.toDrop)} buys $liquid for the drop, or is burned once the drop is full.`]
+      ? ["03", fl.mix, "Locked, and the drop", `Of that, ${share(fl.khype)} becomes staked HYPE, locked for good: no owner, no withdraw function. ${share(fl.toDrop)} buys the coin for the drop, or is burned once the drop is full.`]
       : ["03", fl.mix, "Locked forever", `Of that, ${fl.splitText}. No owner, no withdraw function.`],
     fl.yieldOn
       ? ["04", "Yield", "Is all that leaves", `A fifth goes to the creator. The rest is divided by shares the owner sets${fl.yieldUses ? `: today between ${esc(fl.yieldUses)}` : ""}.`]
@@ -305,7 +305,7 @@ function liveSections() {
     : `<div class="empty">${sk("20ch")}</div>`;
   return `<section>
       <div class="sec-head"><div>${eyebrow("Proof, not promises")}<h2>Two reserves. <em>Both locked.</em></h2></div><a class="btn chrome" href="#/analytics">Buyback analytics ${icons.arrow}</a></div>
-      <div class="two">${reservePanel("kHYPE and $liquid", "elysium", S.reserves?.elysium)}${reservePanel("Staked KNTQ", "hyperevm", S.reserves?.hyperevm)}</div>
+      <div class="two">${reservePanel("kHYPE and the coin", "elysium", S.reserves?.elysium)}${reservePanel("Staked KNTQ", "hyperevm", S.reserves?.hyperevm)}</div>
       ${composition()}
     </section>
     <section>
@@ -315,7 +315,7 @@ function liveSections() {
           ${kv("Waiting to bridge", val(t?.waitingToBridge, amount))}${kv("Crossing", val(t?.crossing, amount))}${kv("Yield unstaking (7 days)", val(t?.yieldUnstaking, amount))}</div>
         <div class="card"><h3>Staking</h3><p class="muted">Stakers earn 10% of all reserve yield, streamed over 7 days.</p>
           ${kv("Staked", s ? amount(s.total) : sk())}${kv("Current APR", s ? (s.total === 0 ? "no stakers yet" : s.streaming ? pct(s.apr) : "between periods") : sk())}</div>
-        <div class="card"><h3>Creator take</h3><p class="muted">Disclosed in full: 10% of $liquid's share of the trading fee and 20% of reserve yield. ${vaultFeeText(S)}</p>
+        <div class="card"><h3>Creator take</h3><p class="muted">Disclosed in full: 10% of the coin's share of the trading fee and 20% of reserve yield. ${vaultFeeText(S)}</p>
           ${kv("Paid to date", val(f?.creatorUsd, usd))}${kv("Fees into the reserve", val(f?.toReserveUsd, usd))}</div>
       </div>
     </section>
@@ -337,8 +337,8 @@ const preLaunch = (fl = flow(S)) => `<section>
       <div class="card chrome pad-lg"><h3>Two reserves, both locked</h3>
         <p class="muted">${D.coinLive(S.cfg) && S.cfg.elysium.prelaunch
           ? (fl.full
-            ? `Since ${esc(fl.since)} every fee is locked as kHYPE, staked HYPE, on Elysium, less the tenth that buys $liquid for the drop. The staked KNTQ locked before then stays locked on HyperEVM, where Kinetiq's vault lives. The drop is a wallet run by the protocol's bot: it is not locked. <a href="#/reserve">See both reserves live</a>. Both reserves:`
-            : `kHYPE is locked on Elysium and staked KNTQ on HyperEVM, where Kinetiq's vault lives. The $liquid share waits as USDC until the contract that buys it is built. <a href="#/reserve">See both reserves live</a>. Both reserves:`)
+            ? `Since ${esc(fl.since)} every fee is locked as kHYPE, staked HYPE, on Elysium, less the tenth that buys the coin for the drop. The staked KNTQ locked before then stays locked on HyperEVM, where Kinetiq's vault lives. The drop is a wallet run by the protocol's bot: it is not locked. <a href="#/reserve">See both reserves live</a>. Both reserves:`
+            : `kHYPE is locked on Elysium and staked KNTQ on HyperEVM, where Kinetiq's vault lives. The coin share waits as USDC until the contract that buys it is built. <a href="#/reserve">See both reserves live</a>. Both reserves:`)
           : `kHYPE is held on Elysium. Staked KNTQ is held on HyperEVM, where Kinetiq's vault lives. After launch this page checks each one live:`}</p>
         <div class="checks">${check("", "No owner, no admin")}${check("", "Not upgradeable")}${check("", "The only outflow is yield, to one fixed contract")}</div>
         <div style="margin-top:18px">${segbar(fl.split.map((q) => ({ name: q.sym, value: q.share, color: q.color })), { tall: true })}
@@ -351,9 +351,9 @@ const preLaunch = (fl = flow(S)) => `<section>
           ${check("", "Fork-tested against live Elysium and HyperEVM")}
           ${check("", "Keeper bot run end to end on both chains")}
           ${check(S.cfg.elysium.prelaunch ? "" : "todo", `<a href="#/reserve" style="text-decoration:none">Locked reserve live on Elysium and HyperEVM</a>`)}
-          ${check(D.coinLive(S.cfg) ? "" : "todo", "$liquid launched on Ascend")}
+          ${check(D.coinLive(S.cfg) ? "" : "todo", "the coin launched on Ascend")}
           ${check((S.vaults ?? []).some((v) => v.live) ? "" : "todo", `<a href="#/vaults" style="text-decoration:none">Auto-compounding vaults live on Elysium</a>`)}
-          ${check(fl.full ? "" : "todo", `HYPE-only reserve and the $liquid drop${fl.full && fl.since ? `, live since ${esc(fl.since)}` : ""}`)}
+          ${check(fl.full ? "" : "todo", `HYPE-only reserve and the coin drop${fl.full && fl.since ? `, live since ${esc(fl.since)}` : ""}`)}
           ${check(fl.yieldOn ? "" : "todo", "The reserve's yield divided by shares the owner sets")}
           ${check("todo", "Independent security audit")}
         </div></div>

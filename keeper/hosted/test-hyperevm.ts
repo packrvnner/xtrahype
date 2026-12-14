@@ -14,7 +14,7 @@ let failed = 0;
 const check = (name: string, ok: boolean, detail = "") => { console.log(`  ${ok ? "ok  " : "FAIL"} ${name}${detail ? `  (${detail})` : ""}`); if (!ok) failed++; };
 const show = (r: HyperReport) => console.log(`       -> ${r.status}: ${r.reason}${r.actions.length ? "\n          " + r.actions.map((a) => `${a.what}${a.note ? ` [${a.note}]` : a.confirmed ? " [confirmed]" : " [NOT confirmed]"}`).join("\n          ") : ""}${r.warnings.length ? "\n          warnings: " + r.warnings.join("; ") : ""}`);
 const rpc = async (url: string, method: string, params: unknown[]) => {
-  const j: any = await (await fetch(url, { method: "POST", headers: { "content-type": "application/json", "user-agent": "liquid-reserve-keeper/1" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) })).json();
+  const j: any = await (await fetch(url, { method: "POST", headers: { "content-type": "application/json", "user-agent": "xtrahype-keeper/1" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) })).json();
   if (j.error) throw new Error(j.error.message);
   return j.result;
 };

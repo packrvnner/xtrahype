@@ -9,7 +9,7 @@ import {FeeInbox} from "../FeeInbox.sol";
 import {LiquidityVault} from "./LiquidityVault.sol";
 
 /// @title VaultLauncher
-/// @notice Deploys the first two Liquid Reserve vaults in one transaction:
+/// @notice Deploys the first two Xtrahype vaults in one transaction:
 /// HYPE-USDC and HYPE-KNTQ on Elysium's hookless 0.3% Uniswap v4 pools, plus
 /// the inbox that collects their performance fees.
 ///
@@ -18,7 +18,7 @@ import {LiquidityVault} from "./LiquidityVault.sol";
 /// launcher itself holds nothing and can do nothing afterwards.
 ///
 /// The performance fees wait in the inbox until `owner` points it, once, at
-/// Liquid Reserve's FeeRouter (80% locked reserve, 20% creator).
+/// Xtrahype's FeeRouter (80% locked reserve, 20% creator).
 contract VaultLauncher {
     struct Config {
         IPoolManager poolManager;

@@ -20,7 +20,7 @@ const INBOX = RESERVE_CONFIG.feeInbox, SPLIT = SHARE_CONFIG.vaultFeeSplit, CREAT
 const VAULTS = [
   { name: "HYPE-USDC", address: "0x05D6A15d864A633DF9efC082aCFf7a2AB1e44911", t1: T.USDC, sym: "USDC", dec: 6, fee: 3000, spacing: 60, feeTo: INBOX },
   { name: "HYPE-KNTQ", address: "0xB7A3cFE218363E158A748aDfcb1A5a5FeD41c686", t1: T.KNTQ, sym: "KNTQ", dec: 18, fee: 3000, spacing: 60, feeTo: SPLIT },
-  { name: "HYPE-$liquid", address: "0xF49AAD222D3b9937371701e411c97018285E6691", t1: LIQUID, sym: "$liquid", dec: 18, fee: 20000, spacing: 200, feeTo: SPLIT },
+  { name: "HYPE-the coin", address: "0xF49AAD222D3b9937371701e411c97018285E6691", t1: LIQUID, sym: "the coin", dec: 18, fee: 20000, spacing: 200, feeTo: SPLIT },
 ];
 // anvil's public test accounts stand in for the bot and for a trader
 const KEY = "0x59c6995e998f97a5a0044966f0945389dc9e86dae88c7a8412f4603b6b78690d", BOT = "0x70997970C51812dc3A010C7d01b50e0d17dc79C8";
@@ -139,7 +139,7 @@ const p1 = pos();
 check("the fee inbox was emptied of HYPE", r.status === "moving" && p1.inbox === 0n, `${f(p0.inbox)} -> ${f(p1.inbox)}`);
 check("kHYPE was bought and locked in the reserve", p1.khype > p0.khype, `+${f(p1.khype - p0.khype)} kHYPE`);
 check("KNTQ was bought and sent on to be staked and locked", p1.kntq > p0.kntq, `+${f(p1.kntq - p0.kntq)} KNTQ at the bridge`);
-check("the $liquid share was parked as USDC", p1.usdc > p0.usdc, `+${f(p1.usdc - p0.usdc, 6)} USDC`);
+check("the coin share was parked as USDC", p1.usdc > p0.usdc, `+${f(p1.usdc - p0.usdc, 6)} USDC`);
 
 console.log("5. the older splitter's 20% (once the creator's cut, now the reserve's for good) follows it in");
 const c = await runCreator(deps, { ...CREATOR_CONFIG, rpc: RPC, rpcGapMs: 0, tokens: CREATOR_CONFIG.tokens.map((t) => ({ ...t, min: t.sym === "WHYPE" ? "0.001" : t.min })) });
@@ -153,7 +153,7 @@ check("it was passed on and locked too", p1.cw > p0.cw && p2.cw === 0n && p2.all
 console.log("6. what is left waiting after all of that");
 const left = [
   ["fee inbox", INBOX], ["80/20 splitter", SPLIT],
-].map(([n, a]) => `${n}: ${f(bal(T.WHYPE, a))} HYPE, ${f(bal(T.USDC, a), 6)} USDC, ${f(bal(T.KNTQ, a))} KNTQ, ${f(bal(LIQUID, a))} $liquid`);
+].map(([n, a]) => `${n}: ${f(bal(T.WHYPE, a))} HYPE, ${f(bal(T.USDC, a), 6)} USDC, ${f(bal(T.KNTQ, a))} KNTQ, ${f(bal(LIQUID, a))} the coin`);
 for (const l of left) console.log(`       ${l}`);
 console.log(failed ? `\n${failed} check(s) FAILED` : "\nall checks passed");
 process.exit(failed ? 1 : 0);

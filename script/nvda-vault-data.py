@@ -76,7 +76,7 @@ HL_COIN, HL_INDEX, HL_SZ_DECIMALS = "@702", 702, 2       # NVDAX/USDC on Hyperli
 FEE, SPACING = 3000, 60                                  # 0.30%
 MAIN, ALT = 30, 30                                       # half-widths in tick spacings, as the other vaults
 CAP = 25_000 * 10**6                                     # USDC of total value (the cap is counted in the pool's second token), to start with
-NAME, SYMBOL = "Liquid Reserve Vault wNVDAx-USDC v2", "lrvwNVDAx-USDC-2"
+NAME, SYMBOL = "Xtrahype Vault wNVDAx-USDC v2", "lrvwNVDAx-USDC-2"
 
 sh("forge", "build", "--silent")
 assert int(WNVDAX, 16) < int(USDC, 16), "wNVDAx must sort before USDC"
@@ -95,7 +95,7 @@ def c2(contract, salt_text, types, values):
 
 
 vault, d_vault, a_vault = c2(
-    "LiquidityVaultV2", "liquidreserve.xyz wNVDAx-USDC vault v2",
+    "LiquidityVaultV2", "xtrahype.xyz wNVDAx-USDC vault v2",
     "((address,address,uint24,int24,address),address,address,address,address,address,string,string,int24,int24,uint256)",
     [f"({KEY},{PM},{FEE_TO},{WHYPE},{OWNER},{BOT},{NAME},{SYMBOL},{MAIN},{ALT},{CAP})"])
 

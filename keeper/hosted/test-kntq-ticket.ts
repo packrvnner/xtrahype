@@ -9,7 +9,7 @@ const E_RPC = KNTQ_CONFIG.elysium.rpc, H_RPC = process.env.HYPEREVM_RPC || KNTQ_
 const RETRY = "0x000000000000000000000000000000000000006e";
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 async function rpc(url: string, method: string, params: unknown[], tries = 0): Promise<any> {
-  const res = await fetch(url, { method: "POST", headers: { "content-type": "application/json", "user-agent": "liquid-reserve-keeper/1" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) });
+  const res = await fetch(url, { method: "POST", headers: { "content-type": "application/json", "user-agent": "xtrahype-keeper/1" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) });
   const j: any = await res.json();
   if (j.error) {
     if (/rate limit|too many/i.test(j.error.message ?? "") && tries < 6) { await sleep(5000); return rpc(url, method, params, tries + 1); }

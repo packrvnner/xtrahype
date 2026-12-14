@@ -7,20 +7,20 @@ import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol
 import {Ownable, Ownable2Step} from "@openzeppelin/contracts/access/Ownable2Step.sol";
 import {GuardedSwap} from "./base/GuardedSwap.sol";
 import {SwapConfig} from "./SwapConfig.sol";
-import {LiquidReserveStaking} from "./LiquidReserveStaking.sol";
+import {CoinStaking} from "./CoinStaking.sol";
 
 /// @title YieldRouter
 /// @notice Receives all yield harvested from the Locked Reserve and splits it:
 ///
 /// | 20% | creator payout                                         |
-/// | 20% | buy $liquid and burn it                                     |
+/// | 20% | buy the coin and burn it                                     |
 /// | 20% | compound back into the reserve (via InflowAllocator)   |
 /// | 20% | ecosystem: half buys and burns KNTQ, half HYPE         |
-/// | 10% | holders: buy $liquid, stream to $liquid stakers                  |
-/// | 10% | liquidity: 20% buys $liquid as LP bonus, 80% to the $liquid vault|
+/// | 10% | holders: buy the coin, stream to the coin stakers                  |
+/// | 10% | liquidity: 20% buys the coin as LP bonus, 80% to the coin vault|
 ///
 /// @dev The percentages are constants. The owner (a TimelockController) can only
-/// set where the 10% liquidity share goes once the $liquid vault exists (Phase 3).
+/// set where the 10% liquidity share goes once the coin vault exists (Phase 3).
 /// Until both liquidity destinations are set, that share compounds into the reserve.
 contract YieldRouter is GuardedSwap, ReentrancyGuard, Ownable2Step {
     using SafeERC20 for IERC20;
@@ -29,31 +29,31 @@ contract YieldRouter is GuardedSwap, ReentrancyGuard, Ownable2Step {
     address public constant BURN_ADDRESS = 0x000000000000000000000000000000000000dEaD;
 
     uint16 public constant CREATOR_BPS = 2_000;
-    uint16 public constant BURN_LIQUID_RESERVE_BPS = 2_000;
+    uint16 public constant BURN_COIN_BPS = 2_000;
     uint16 public constant COMPOUND_BPS = 2_000;
     uint16 public constant ECOSYSTEM_BPS = 2_000;
     uint16 public constant HOLDERS_BPS = 1_000;
     uint16 public constant LIQUIDITY_BPS = 1_000;
-    /// @notice Part of the liquidity share that buys $liquid as a bonus for $liquid vault depositors.
+    /// @notice Part of the liquidity share that buys the coin as a bonus for the coin vault depositors.
     uint16 public constant LP_BONUS_BPS = 2_000;
 
     address public immutable creatorPayout;
     address public immutable allocator;
-    LiquidReserveStaking public immutable staking;
-    address public immutable liquidReserve;
+    CoinStaking public immutable staking;
+    address public immutable coin;
     address public immutable kntq;
     address public immutable whype;
-    /// @notice Where bought $liquid is burned. Ascend tokens reject 0x...dEaD, so on
+    /// @notice Where bought the coin is burned. Ascend tokens reject 0x...dEaD, so on
     /// Elysium this is Ascend's BurnSink (a contract that reverts on every call
     /// and can never move tokens out).
-    address public immutable liquidReserveBurnSink;
+    address public immutable coinBurnSink;
 
     address public liquidityVault;
     address public lpBonusRecipient;
 
     struct Split {
         uint256 creator;
-        uint256 burnLiquidReserve;
+        uint256 burnCoin;
         uint256 compound;
         uint256 ecosystemKntq;
         uint256 ecosystemHype;
@@ -72,21 +72,21 @@ contract YieldRouter is GuardedSwap, ReentrancyGuard, Ownable2Step {
         address owner_,
         address creatorPayout_,
         address allocator_,
-        LiquidReserveStaking staking_,
-        address liquidReserve_,
+        CoinStaking staking_,
+        address coin_,
         address kntq_,
         address whype_,
-        address liquidReserveBurnSink_
+        address coinBurnSink_
     ) GuardedSwap(swapConfig_) Ownable(owner_) {
         if (
             creatorPayout_ == address(0) || allocator_ == address(0) || address(staking_) == address(0)
-                || liquidReserve_ == address(0) || kntq_ == address(0) || whype_ == address(0) || liquidReserveBurnSink_ == address(0)
+                || coin_ == address(0) || kntq_ == address(0) || whype_ == address(0) || coinBurnSink_ == address(0)
         ) revert ZeroAddress();
-        liquidReserveBurnSink = liquidReserveBurnSink_;
+        coinBurnSink = coinBurnSink_;
         creatorPayout = creatorPayout_;
         allocator = allocator_;
         staking = staking_;
-        liquidReserve = liquidReserve_;
+        coin = coin_;
         kntq = kntq_;
         whype = whype_;
     }
@@ -108,7 +108,7 @@ contract YieldRouter is GuardedSwap, ReentrancyGuard, Ownable2Step {
         if (bal == 0) revert NothingToRoute();
 
         uint256 creatorAmt = bal * CREATOR_BPS / BPS;
-        uint256 burnAmt = bal * BURN_LIQUID_RESERVE_BPS / BPS;
+        uint256 burnAmt = bal * BURN_COIN_BPS / BPS;
         uint256 compoundAmt = bal * COMPOUND_BPS / BPS;
         uint256 ecoAmt = bal * ECOSYSTEM_BPS / BPS;
         uint256 holdersAmt = bal * HOLDERS_BPS / BPS;
@@ -118,16 +118,16 @@ contract YieldRouter is GuardedSwap, ReentrancyGuard, Ownable2Step {
         if (creatorAmt > 0) IERC20(token).safeTransfer(creatorPayout, creatorAmt);
         s.creator = creatorAmt;
 
-        // 20% buy and burn $liquid
-        s.burnLiquidReserve = _swapTo(token, liquidReserve, burnAmt, liquidReserveBurnSink);
+        // 20% buy and burn the coin
+        s.burnCoin = _swapTo(token, coin, burnAmt, coinBurnSink);
 
         // 20% ecosystem: half KNTQ, half HYPE, both burned
         (s.ecosystemKntq, s.ecosystemHype) = _routeEcosystem(token, ecoAmt);
 
-        // 10% holders: buy $liquid, stream to stakers
+        // 10% holders: buy the coin, stream to stakers
         s.holders = _routeHolders(token, holdersAmt);
 
-        // 10% liquidity, or compound until the $liquid vault exists
+        // 10% liquidity, or compound until the coin vault exists
         uint256 unrouted;
         (s.lpBonus, s.liquidity, unrouted) = _routeLiquidity(token, liquidityAmt);
 
@@ -145,15 +145,15 @@ contract YieldRouter is GuardedSwap, ReentrancyGuard, Ownable2Step {
         hypeBurned = _swapTo(token, whype, amount - half, BURN_ADDRESS);
     }
 
-    function _routeHolders(address token, uint256 amount) private returns (uint256 liquidReserveForStakers) {
-        liquidReserveForStakers = _swapTo(token, liquidReserve, amount, address(this));
-        if (liquidReserveForStakers > 0) {
-            IERC20(liquidReserve).forceApprove(address(staking), liquidReserveForStakers);
-            staking.notifyRewardAmount(liquidReserveForStakers);
+    function _routeHolders(address token, uint256 amount) private returns (uint256 coinForStakers) {
+        coinForStakers = _swapTo(token, coin, amount, address(this));
+        if (coinForStakers > 0) {
+            IERC20(coin).forceApprove(address(staking), coinForStakers);
+            staking.notifyRewardAmount(coinForStakers);
         }
     }
 
-    /// @return lpBonus $liquid sent to the LP bonus recipient
+    /// @return lpBonus the coin sent to the LP bonus recipient
     /// @return toVault amount of `token` sent to the liquidity vault
     /// @return unrouted amount left for compounding (all of it, if no vault is set)
     function _routeLiquidity(address token, uint256 amount)
@@ -165,7 +165,7 @@ contract YieldRouter is GuardedSwap, ReentrancyGuard, Ownable2Step {
         if (vault == address(0) || bonusTo == address(0)) return (0, 0, amount);
 
         uint256 bonusAmt = amount * LP_BONUS_BPS / BPS;
-        lpBonus = _swapTo(token, liquidReserve, bonusAmt, bonusTo);
+        lpBonus = _swapTo(token, coin, bonusAmt, bonusTo);
         toVault = amount - bonusAmt;
         if (toVault > 0) IERC20(token).safeTransfer(vault, toVault);
     }

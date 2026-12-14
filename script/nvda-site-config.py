@@ -27,7 +27,7 @@ E, HL = D["elysium"], D["hyperliquid"]
 
 NOTE = ("wNVDAx is the wrapped NVIDIA xStock, a tokenised stock, carried to Elysium from HyperEVM over the bridge. Its issuer "
         "says xStocks are not available in the United States or to U.S. persons, are not currently available in the United "
-        "Kingdom, and that other country limits apply. Liquid Reserve has no tie to NVIDIA or to the issuer. This vault is "
+        "Kingdom, and that other country limits apply. Xtrahype has no tie to NVIDIA or to the issuer. This vault is "
         "the only liquidity in its pool (wNVDAx also trades in other pools on Elysium, which this vault does not use), so "
         "the pool's price follows the market only when someone trades against the vault, and after a large move the vault "
         "can sit in one token until trades come back.")

@@ -1,4 +1,4 @@
-// Liquid Reserve: the bot's job for the hedged vault on HyperEVM.
+// Xtrahype: the bot's job for the hedged vault on HyperEVM.
 //
 // The vault keeps a HYPE/USDC position in a pool and a short on Hyperliquid's HYPE perpetual as large as the
 // HYPE it holds. Its own rules decide every size and every price; this job only presses the buttons, in this order:
@@ -173,7 +173,7 @@ export async function runHedge(deps: Deps, stateIn: HedgeState | null, cfg: Hedg
       last = Date.now();
       const res = await deps.fetch(url, {
         method: "POST",
-        headers: { "content-type": "application/json", "user-agent": "liquid-reserve-keeper/1" },
+        headers: { "content-type": "application/json", "user-agent": "xtrahype-keeper/1" },
         body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
       });
       const j: any = await res.json();

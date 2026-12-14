@@ -109,7 +109,7 @@ console.log(`       reserve job 1 -> ${rr.status}: ${rr.reason}`);
 for (let k = 2; k <= 9 && !(rr.status === "moving" && bal(KH, rcfg.feeInbox) === 0n); k++) { warp(600); rr = await runReserve(deps, rcfg); seen.push(...rr.actions); console.log(`       reserve job ${k} -> ${rr.status}: ${rr.reason}`); }
 console.log(`          ${acts(rr)}`);
 // other fees that happened to be waiting on the real network when the copy was made would add to what gets locked
-const others = seen.some((a: any) => /^buy and lock with [\d.]+ (WHYPE|USDC|KNTQ|\$liquid)/.test(a.what) && a.confirmed);
+const others = seen.some((a: any) => /^buy and lock with [\d.]+ (WHYPE|USDC|KNTQ|\the coin)/.test(a.what) && a.confirmed);
 const p1 = { khype: bal(KH, rcfg.reserve), kntq: bal(rcfg.tokens.KNTQ, rcfg.bridgeOut), usdc: bal(rcfg.tokens.USDC, rcfg.liquidWait), cw: bal(KH, rcfg.creatorWait) };
 check("the job counts kHYPE among the fees it moves", "KHYPE" in (rr.waiting ?? {}));
 check("the fee inbox was emptied of kHYPE", bal(KH, rcfg.feeInbox) === 0n && bal(KH, rcfg.allocator) === 0n, `${f(inboxKh)} -> 0`);

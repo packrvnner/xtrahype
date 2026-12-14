@@ -1,4 +1,4 @@
-// Liquid Reserve: the bot's drop job (runs inside "reserve-keeper", after the reserve job).
+// Xtrahype: the bot's drop job (runs inside "reserve-keeper", after the reserve job).
 //
 // The reserve's allocator sets a fifth of every fee aside as USDC in a waiting contract. Once the owner has
 // pointed that contract at the DropFeeder (a one-time, permanent timelock step), this job moves the USDC on and
@@ -6,16 +6,16 @@
 //
 //   waiting contract -> feeder
 //     half -> kHYPE, locked in the reserve
-//     half -> $liquid, to the drop (the bot's own wallet) until it holds 5% of the unburned supply;
+//     half -> the coin, to the drop (the bot's own wallet) until it holds 5% of the unburned supply;
 //             after that to Ascend's burn address
 //
 // The feeder buys at no worse than the reserve's 30-minute average price less 1%, so the averages have to be
-// fresh. The reserve job usually leaves them fresh for HYPE; the $liquid feed is read here. Nothing is sent until:
+// fresh. The reserve job usually leaves them fresh for HYPE; the coin feed is read here. Nothing is sent until:
 //   1. enough USDC is waiting to be worth the network fees
 //   2. the three price feeds it needs have 30 minutes of recent readings
 //   3. each average agrees with its pool's price now
 //   4. the pool does not price HYPE above an outside market (Hyperliquid), since both halves buy HYPE first
-// $liquid has no outside market: for it only the 30-minute average is checked.
+// the coin has no outside market: for it only the 30-minute average is checked.
 //
 // Until the feeder exists and the waiting contract points at it, the job does nothing and says so.
 // Anyone may make these calls; the money can only go where the contracts send it.
@@ -93,7 +93,7 @@ export interface DropReport {
   /** off: the feeder is not set up yet. idle: too little waiting. warming: waiting for prices. fed: it fed the drop. */
   status: "off" | "idle" | "warming" | "fed" | "paused";
   reason: string;
-  /** The drop's level, in whole $liquid as decimal strings, once the feeder exists. */
+  /** The drop's level, in whole the coin as decimal strings, once the feeder exists. */
   drop?: { wallet: string; held: string; cap: string; room: string; sent: string; burned: string; full: boolean };
   waitingUsdc?: string;
   neededUsd?: number;
@@ -155,7 +155,7 @@ export async function runDrop(deps: Deps, cfg: DropConfig = DROP_CONFIG): Promis
     lastCall = Date.now();
     const res = await deps.fetch(rpcUrl, {
       method: "POST",
-      headers: { "content-type": "application/json", "user-agent": "liquid-reserve-keeper/1" },
+      headers: { "content-type": "application/json", "user-agent": "xtrahype-keeper/1" },
       body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
     });
     const j: any = await res.json();
@@ -203,7 +203,7 @@ export async function runDrop(deps: Deps, cfg: DropConfig = DROP_CONFIG): Promis
   }
 
   // ---- everything, in one request
-  const FEEDS = [cfg.feeds.hypeUsdc, cfg.feeds.khypeWhype, cfg.feeds.ascend], NAMES = ["HYPE/USDC", "kHYPE/HYPE", "$liquid"];
+  const FEEDS = [cfg.feeds.hypeUsdc, cfg.feeds.khypeWhype, cfg.feeds.ascend], NAMES = ["HYPE/USDC", "kHYPE/HYPE", "the coin"];
   const latest = await rpc("eth_getBlockByNumber", ["latest", false]);
   const now = Number(latest.timestamp);
   const calls: Call[] = [
@@ -247,7 +247,7 @@ export async function runDrop(deps: Deps, cfg: DropConfig = DROP_CONFIG): Promis
   if (!wallet) { report.status = "idle"; report.reason = `$${waitingUsd.toFixed(2)} is ready for the drop; no keeper wallet is configured`; return report; }
 
   if (!passing) {
-    if (!res[10] || res[10].path.length === 0) { report.status = "warming"; report.reason = "the reserve has no route from USDC to $liquid yet"; return report; }
+    if (!res[10] || res[10].path.length === 0) { report.status = "warming"; report.reason = "the reserve has no route from USDC to the coin yet"; return report; }
     // ---- 1. a price reading, if the last one is getting old
     const lastTimes = [11, 12, 13].map((i) => Number(res[i]?.lastTime ?? 0));
     let poked = false;
@@ -293,7 +293,7 @@ export async function runDrop(deps: Deps, cfg: DropConfig = DROP_CONFIG): Promis
     else atHand += atWait;
   }
   const label = (v: bigint, piece: boolean) => passing ? `pass ${utils.formatUnits(v.toString(), 6)} USDC on to the feeder's successor`
-    : `feed with ${utils.formatUnits(v.toString(), 6)} USDC${piece ? " (a piece; a pool is thin)" : ""}: half to kHYPE in the reserve, half to $liquid for ${report.drop!.full ? "the burn (the drop is full)" : "the drop"}`;
+    : `feed with ${utils.formatUnits(v.toString(), 6)} USDC${piece ? " (a piece; a pool is thin)" : ""}: half to kHYPE in the reserve, half to the coin for ${report.drop!.full ? "the burn (the drop is full)" : "the drop"}`;
   const MAX = "115792089237316195423570985008687907853269984665640564039457584007913129639935";
   let r = await act(label(atHand, false), cfg.feeder, FEEDER.encodeFunctionData("feed", [MAX]));
   // Thin pools: if the whole amount would move a price more than 1%, do a piece; the rest goes next run.

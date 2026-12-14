@@ -1,5 +1,5 @@
 #!/bin/bash
-# Builds the one transaction that opens the 0.5% HYPE / $liquid vault on Elysium mainnet
+# Builds the one transaction that opens the 0.5% HYPE / the coin vault on Elysium mainnet
 # through the standard CREATE2 factory, so its addresses are known beforehand.
 # Writes site/tools/liquid-vault2-data.json. Sends nothing. VERIFY=1 replays it on a fork.
 set -euo pipefail
@@ -14,12 +14,12 @@ ASCEND_POOL=0xe522ea941342149346fa6641ad358ac49d8bf10abec2bba9106ac6bcc42b210c
 FEE_INBOX=0x2AfD3850794b84205667CE2826b09FA5bf1c3a5c
 OWNER=0x822aA88543b9da39c4c3D856857379E17526C1E8
 BOT=0x0461663d46DA68264966a0670335E3ecf0b96F3C
-CAP=300000000000000000000000000   # 300,000,000 $liquid, measured on the vault's whole value
+CAP=300000000000000000000000000   # 300,000,000 the coin, measured on the vault's whole value
 SALT=$(cast keccak "liquidreserve.xyz HYPE-liquid 0.5% vault v1")
 OUT=site/tools/liquid-vault2-data.json
 forge build -q
 FEE=5000; SPACING=100; WIDTH=60
-ARGS=$(cast abi-encode "f((address,address,address,bytes32,uint24,int24,int24,address,address,address,uint256,string,string))" "($PM,$WHYPE,$LIQUID,$ASCEND_POOL,$FEE,$SPACING,$WIDTH,$FEE_INBOX,$OWNER,$BOT,$CAP,\"Liquid Reserve Vault HYPE-liquid 0.5%\",\"lrvHYPE-LIQUID-05\")")
+ARGS=$(cast abi-encode "f((address,address,address,bytes32,uint24,int24,int24,address,address,address,uint256,string,string))" "($PM,$WHYPE,$LIQUID,$ASCEND_POOL,$FEE,$SPACING,$WIDTH,$FEE_INBOX,$OWNER,$BOT,$CAP,\"Xtrahype Vault HYPE-liquid 0.5%\",\"lrvHYPE-LIQUID-05\")")
 INIT="$(forge inspect LiquidVaultLaunch2 bytecode)${ARGS:2}"
 DATA="${SALT}${INIT:2}"
 lower() { tr 'A-F' 'a-f'; }
@@ -34,7 +34,7 @@ E = os.environ; out = E["OUT"]
 old = json.load(open(out)) if os.path.exists(out) else {}
 new = {"chainId": 99901, "rpc": E["RPC"], "explorer": "https://elyscan.live", "to": E["FACTORY"], "data": E["DATA"], "value": "0x0", "salt": E["SALT"],
        "launch": E["LAUNCH"], "vault": E["VAULT"], "poolId": E["POOL"], "owner": E["OWNER"], "keeper": E["BOT"], "liquid": E["LIQUID"],
-       "feeText": "0.5%", "rangeText": "about 45% below to 82% above the price", "siteName": "HYPE-$liquid 0.5%"}
+       "feeText": "0.5%", "rangeText": "about 45% below to 82% above the price", "siteName": "HYPE-the coin 0.5%"}
 if old.get("data") == new["data"] and "gasEstimate" in old: new["gasEstimate"] = old["gasEstimate"]
 json.dump(new, open(out, "w"), indent=2)
 PY

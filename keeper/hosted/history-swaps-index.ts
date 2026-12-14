@@ -14,7 +14,7 @@ const RPC = "https://rpc.elysium.kinetiq.xyz";
 const POOL_MANAGER = "0xe2e105d3f7209a9da11f83ccf3e7398a753823f1";
 const SWAP = "0x40e9cecb9f5f1f1c5b9c97dec2917b7ee92e57ba5563708daca94dd84ad7112f";
 const INITIALIZE = "0xdd466e674ea557f56295e2d0218a125ea4b4f0f6f3307b95f85e6110838d6438";
-const DEPLOYMENT = "https://liquidreserve.xyz/deployment.json";
+const DEPLOYMENT = "https://xtrahype.xyz/deployment.json";
 const BUCKET = 300, RECENT_BLOCKS = 8_000, MAX_RANGE = 2_000_000;
 
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
@@ -22,7 +22,7 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const isPool = (s: unknown): s is string => typeof s === "string" && /^0x[0-9a-fA-F]{64}$/.test(s);
 
 async function rpc(url: string, method: string, params: unknown[], tries = 0): Promise<any> {
-  const r = await fetch(url, { method: "POST", headers: { "content-type": "application/json", "user-agent": "liquid-reserve-keeper/1" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) });
+  const r = await fetch(url, { method: "POST", headers: { "content-type": "application/json", "user-agent": "xtrahype-keeper/1" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) });
   const j: any = await r.json();
   if (j.error) {
     if (/rate limit|too many requests/i.test(j.error.message ?? "") && tries < 5) { await sleep(1200); return rpc(url, method, params, tries + 1); }

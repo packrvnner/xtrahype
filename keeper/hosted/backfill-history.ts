@@ -19,7 +19,7 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 let last = 0;
 async function rpc(method: string, params: unknown[]): Promise<any> {
   const wait = last + 220 - Date.now(); if (wait > 0) await sleep(wait); last = Date.now();
-  const j: any = await (await fetch(RPC, { method: "POST", headers: { "content-type": "application/json", "user-agent": "liquid-reserve-keeper/1" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) })).json();
+  const j: any = await (await fetch(RPC, { method: "POST", headers: { "content-type": "application/json", "user-agent": "xtrahype-keeper/1" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) })).json();
   if (j.error) { if (/rate/i.test(j.error.message)) { await sleep(1500); return rpc(method, params); } throw new Error(j.error.message); }
   return j.result;
 }

@@ -38,7 +38,7 @@ GAS = dict(kv.split("=") for kv in sys.argv[sys.argv.index("--gas") + 1].split("
 ERPC = "http://127.0.0.1:8597" if LOCAL else "https://rpc.elysium.kinetiq.xyz"
 HRPC = "http://127.0.0.1:8598" if LOCAL else "https://rpc.hyperliquid.xyz/evm"
 
-NAME, SYMBOL = "Liquid Reserve Staked KNTQ", "liquidKNTQ"   # constants in KntqVault; here for the launch page
+NAME, SYMBOL = "Xtrahype Staked KNTQ", "liquidKNTQ"   # constants in KntqVault; here for the launch page
 OWNER = "0x822aA88543b9da39c4c3D856857379E17526C1E8"
 CREATOR = "0x9324605c9C707b2F805CCF2AC099fCA5d561DC37"   # 20% of the fee, on HyperEVM (the same wallet address)
 BOT = "0x0461663d46DA68264966a0670335E3ecf0b96F3C"

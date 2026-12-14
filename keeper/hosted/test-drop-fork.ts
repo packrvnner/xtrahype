@@ -1,4 +1,4 @@
-// The $liquid drop end to end: the three owner steps built by script/drop-data.py, sent exactly as
+// The coin drop end to end: the three owner steps built by script/drop-data.py, sent exactly as
 // site/tools/drop.html sends them, then the bot's real drop job feeding the reserve and the drop, the drop
 // filling up and the burn taking over, and finally the whole of flywheel v2 on one fee (the HYPE-only router,
 // the reserve job, then the drop job). On a LOCAL anvil fork of Elysium (never a real network). Another session
@@ -34,7 +34,7 @@ const addr = (to: string, sig: string) => first(cast(`call ${to} "${sig}"`))[0].
 const stamp = (id: string) => big(cast(`call ${TL} "getTimestamp(bytes32)(uint256)" ${id}`));
 const warp = (s: number) => { cast(`rpc evm_increaseTime ${s}`); cast("rpc evm_mine"); };
 const f = (v: bigint, dec = 18) => utils.formatUnits(v.toString(), dec);
-const M = (n: number) => BigInt(n) * 10n ** 24n; // millions of $liquid
+const M = (n: number) => BigInt(n) * 10n ** 24n; // millions of the coin
 let failed = 0;
 const check = (name: string, ok: boolean, detail = "") => { console.log(`  ${ok ? "ok  " : "FAIL"} ${name}${detail ? `  (${detail})` : ""}`); if (!ok) failed++; };
 const tickOf = (pool: string) => Number(first(cast(`call ${cfg.stateView} "getSlot0(bytes32)(uint160,int24,uint24,uint24)" ${pool}`))[1]);
@@ -86,7 +86,7 @@ if (addr(cfg.liquidWait, "target()(address)") !== FEEDER.toLowerCase()) {
   check("it names the bot's wallet as the drop, and the timelock as its owner", addr(FEEDER, "drop()(address)") === DROP.toLowerCase() && addr(FEEDER, "owner()(address)") === TL.toLowerCase());
   r = await drop();
   console.log(`       -> ${r.status}: ${r.reason}`);
-  check("still off: the set-aside share is not pointed at it", r.status === "off" && /not pointed at the feeder yet/.test(r.reason) && r.drop?.cap === "50000000.0", `drop is full at ${r.drop?.cap} $liquid`);
+  check("still off: the set-aside share is not pointed at it", r.status === "off" && /not pointed at the feeder yet/.test(r.reason) && r.drop?.cap === "50000000.0", `drop is full at ${r.drop?.cap} the coin`);
   if (stamp(D.id) === 0n) {
     check("only the owner wallet can start the 48 hours", fails(TRADER, `${TL} ${D.schedule}`));
     as(OWNER, `${TL} ${D.schedule}`);
@@ -95,17 +95,17 @@ if (addr(cfg.liquidWait, "target()(address)") !== FEEDER.toLowerCase()) {
     warp(3600 + 60);
   }
   if (stamp(LR.id) !== 1n) {
-    check("and refused while the $liquid route's own last step is not done", fails(OWNER, `${TL} ${D.execute}`));
+    check("and refused while the coin route's own last step is not done", fails(OWNER, `${TL} ${D.execute}`));
     const left = Number(stamp(LR.id)) - Number(first(cast("block latest --field timestamp"))[0]);
     if (left > 0) warp(left + 60);
-    as(OWNER, `${TL} ${LR.execute}`); // the $liquid route's last step, with its own page's data
+    as(OWNER, `${TL} ${LR.execute}`); // the coin route's last step, with its own page's data
   }
   check("only the owner wallet can finish", fails(TRADER, `${TL} ${D.execute}`));
   as(OWNER, `${TL} ${D.execute}`);
 } else console.log("       (already done on this fork)");
 check("the set-aside share now goes to the feeder", addr(cfg.liquidWait, "target()(address)") === FEEDER.toLowerCase());
 check("and that can never be changed", fails(TL, `${cfg.liquidWait} "setTarget(address)" ${TRADER}`));
-check("the oracle can price USDC into $liquid", (cast(`call ${cfg.oracle} "getRoute(address,address)(bytes32[],uint24[])" ${cfg.usdc} ${cfg.liquid}`).split("\n")[0].match(/0x[0-9a-fA-F]{64}/g) ?? []).length === 2);
+check("the oracle can price USDC into the coin", (cast(`call ${cfg.oracle} "getRoute(address,address)(bytes32[],uint24[])" ${cfg.usdc} ${cfg.liquid}`).split("\n")[0].match(/0x[0-9a-fA-F]{64}/g) ?? []).length === 2);
 check("it cannot be sent twice", fails(OWNER, `${TL} ${D.execute}`));
 
 console.log("3. the bot's drop job uses what really waits today (real settings)");
@@ -118,7 +118,7 @@ const liquidUsd = hypeUsd * 1.0001 ** tickOf(cfg.feeds.ascend);
 const usdIn = Number(p0.wait + p0.feeder) / 1e6, toReserveUsd = (Number(p1.khype - p0.khype) / 1e18) * khypeUsd, toDropUsd = (Number(p1.drop - p0.drop) / 1e18) * liquidUsd;
 check("the waiting share was used up", r.status === "fed" && p1.wait === 0n && p1.feeder === 0n, `$${usdIn.toFixed(2)}`);
 check("half became kHYPE locked in the reserve", Math.abs(toReserveUsd / usdIn - 0.5) < 0.01, `${f(p1.khype - p0.khype)} kHYPE = ${(toReserveUsd / usdIn * 100).toFixed(1)}%`);
-check("half became $liquid in the drop (Ascend's 2% fee applies)", toDropUsd / usdIn > 0.475 && toDropUsd / usdIn < 0.5, `${Number(f(p1.drop - p0.drop)).toFixed(0)} $liquid = ${(toDropUsd / usdIn * 100).toFixed(1)}%`);
+check("half became the coin in the drop (Ascend's 2% fee applies)", toDropUsd / usdIn > 0.475 && toDropUsd / usdIn < 0.5, `${Number(f(p1.drop - p0.drop)).toFixed(0)} the coin = ${(toDropUsd / usdIn * 100).toFixed(1)}%`);
 check("nothing was burned", p1.sink === p0.sink);
 r = await drop();
 check("the job reports the drop's level", r.drop?.held === f(p1.drop) && r.drop?.full === false && r.status === "idle", `${Number(r.drop?.held).toFixed(0)} of ${r.drop?.cap}`);
@@ -131,20 +131,20 @@ check("it is left where it is", r.status === "idle" && r.actions.length === 0 &&
 
 console.log("5. the drop fills up: what fits goes in, the rest burns, and after that everything burns");
 as(PM, `${cfg.liquid} "transfer(address,uint256)" ${DROP} ${view(FEEDER, "room()(uint256)") - 200_000n * 10n ** 18n}`); // 200,000 short of full
-usdcShare("0.05"); // about $3: half of it buys roughly 450,000 $liquid
+usdcShare("0.05"); // about $3: half of it buys roughly 450,000 the coin
 p0 = pos();
 r = await until(drop, (x) => x.status === "fed", 6);
 console.log(`          ${acts(r)}`);
 p1 = pos();
-check("exactly what fitted went into the drop", p1.drop - p0.drop === 200_000n * 10n ** 18n, `${f(p1.drop - p0.drop)} $liquid`);
-check("the rest went to Ascend's burn address", p1.sink > p0.sink, `${Number(f(p1.sink - p0.sink)).toFixed(0)} $liquid burned`);
+check("exactly what fitted went into the drop", p1.drop - p0.drop === 200_000n * 10n ** 18n, `${f(p1.drop - p0.drop)} the coin`);
+check("the rest went to Ascend's burn address", p1.sink > p0.sink, `${Number(f(p1.sink - p0.sink)).toFixed(0)} the coin burned`);
 check("the feeder counted it", view(FEEDER, "burned()(uint256)") === p1.sink - p0.sink && view(FEEDER, "room()(uint256)") === 0n);
 usdcShare("0.05");
 p0 = pos();
 r = await until(drop, (x) => x.status === "fed", 6);
 console.log(`          ${acts(r)}`);
 p1 = pos();
-check("now full: the $liquid half burns whole, and the job says so", p1.drop === p0.drop && p1.sink > p0.sink && r.actions.some((a: any) => /for the burn \(the drop is full\)/.test(a.what)), `${Number(f(p1.sink - p0.sink)).toFixed(0)} more burned`);
+check("now full: the coin half burns whole, and the job says so", p1.drop === p0.drop && p1.sink > p0.sink && r.actions.some((a: any) => /for the burn \(the drop is full\)/.test(a.what)), `${Number(f(p1.sink - p0.sink)).toFixed(0)} more burned`);
 check("the reserve's half is still locked", p1.khype > p0.khype);
 
 console.log("6. the whole flywheel on one fee: the HYPE-only router, the reserve job, then the drop job");
@@ -167,7 +167,7 @@ const lockedHype = (Number(p1.khype - p0.khype) / 1e18) * 1.0001 ** tickOf(cfg.f
 const burnedHype = ((Number(p1.sink - p0.sink) / 1e18) * 1.0001 ** tickOf(cfg.feeds.ascend));
 check("no KNTQ was bought", p1.kntq === p0.kntq);
 check("90% of the fee ended as staked HYPE in the reserve", Math.abs(lockedHype / toAllocator - 0.9) < 0.012, `${(lockedHype / toAllocator * 100).toFixed(1)}% of ${toAllocator.toFixed(4)} HYPE`);
-check("10% bought $liquid, burned because the drop is full", burnedHype / toAllocator > 0.09 && burnedHype / toAllocator < 0.101 && p1.drop === p0.drop, `${(burnedHype / toAllocator * 100).toFixed(1)}%: ${Number(f(p1.sink - p0.sink)).toFixed(0)} $liquid`);
+check("10% bought the coin, burned because the drop is full", burnedHype / toAllocator > 0.09 && burnedHype / toAllocator < 0.101 && p1.drop === p0.drop, `${(burnedHype / toAllocator * 100).toFixed(1)}%: ${Number(f(p1.sink - p0.sink)).toFixed(0)} the coin`);
 check("nothing is left waiting", p1.wait === 0n && p1.feeder === 0n);
 console.log(failed ? `\n${failed} check(s) FAILED` : "\nall checks passed");
 process.exit(failed ? 1 : 0);

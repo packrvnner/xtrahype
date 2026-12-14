@@ -17,7 +17,7 @@ import {ISwapper} from "../src/interfaces/ISwapper.sol";
 import {IPriceOracle} from "../src/interfaces/IPriceOracle.sol";
 import {IRateProvider} from "../src/interfaces/IRateProvider.sol";
 import {SwapConfig} from "../src/SwapConfig.sol";
-import {LiquidReserveStaking} from "../src/LiquidReserveStaking.sol";
+import {CoinStaking} from "../src/CoinStaking.sol";
 import {CreatorPayout} from "../src/CreatorPayout.sol";
 import {InflowAllocator} from "../src/InflowAllocator.sol";
 import {YieldRouter} from "../src/YieldRouter.sol";
@@ -67,12 +67,12 @@ library HyperEvm {
     uint256 internal constant MIN_BRIDGE_GAS_PRICE = 0.5 gwei;
 }
 
-/// @notice Shared deployment logic for Liquid Reserve on Elysium.
-abstract contract LiquidReserveDeployer is Script {
+/// @notice Shared deployment logic for Xtrahype on Elysium.
+abstract contract XtrahypeDeployer is Script {
     using StateLibrary for IPoolManager;
 
     struct Config {
-        address liquidReserve; // $liquid token (exists only after the Ascend launch)
+        address coin; // the coin token (exists only after the Ascend launch)
         address feeInbox; // the address given to Ascend as creator-fee recipient
         address stakeAndLock; // StakeAndLock on HyperEVM (from DeployHyperEvm)
         uint256 bridgeMinAmount; // smallest KNTQ batch BridgeOut will send
@@ -88,7 +88,7 @@ abstract contract LiquidReserveDeployer is Script {
         UniswapV4Swapper swapper;
         V4TwapOracle oracle;
         SwapConfig swapConfig;
-        LiquidReserveStaking staking;
+        CoinStaking staking;
         CreatorPayout creatorPayout;
         TwapRateProvider khypeRate;
         InflowAllocator allocator;
@@ -104,13 +104,13 @@ abstract contract LiquidReserveDeployer is Script {
     PoolKey internal kntqHype; // native HYPE / KNTQ, 0.3%
     PoolKey internal usdcHype; // native HYPE / USDC, 0.3%
     PoolKey internal khypeWhype; // kHYPE / WHYPE, dynamic fee, hook
-    PoolKey internal lrKntq; // $liquid / KNTQ, Ascend hook
+    PoolKey internal lrKntq; // the coin / KNTQ, Ascend hook
 
     function _deploySystem(Config memory c, address deployer) internal returns (Deployed memory d) {
         require(block.chainid == Elysium.CHAIN_ID, "not Elysium mainnet");
         require(
-            c.liquidReserve != address(0) && c.feeInbox != address(0) && c.stakeAndLock != address(0),
-            "LIQUID_RESERVE_TOKEN, FEE_INBOX and HYPEREVM_STAKE_AND_LOCK required"
+            c.coin != address(0) && c.feeInbox != address(0) && c.stakeAndLock != address(0),
+            "COIN_TOKEN, FEE_INBOX and HYPEREVM_STAKE_AND_LOCK required"
         );
         require(FeeInbox(c.feeInbox).setter() == deployer, "deployer is not the FeeInbox setter");
 
@@ -123,16 +123,16 @@ abstract contract LiquidReserveDeployer is Script {
         d.swapper = new UniswapV4Swapper(deployer, Elysium.POOL_MANAGER, Elysium.WHYPE);
         d.oracle = new V4TwapOracle(deployer, Elysium.POOL_MANAGER, Elysium.WHYPE, 30 minutes, 60, 1 hours, 10);
         d.oracle.setKeeper(c.keeper, true);
-        _setPools(c.liquidReserve);
-        _setRoutes(d, c.liquidReserve);
+        _setPools(c.coin);
+        _setRoutes(d, c.coin);
 
         // 3. Core contracts.
         d.swapConfig = new SwapConfig(
             address(d.timelock), ISwapper(address(d.swapper)), IPriceOracle(address(d.oracle)), c.maxSlippageBps
         );
-        d.staking = new LiquidReserveStaking(IERC20(c.liquidReserve));
+        d.staking = new CoinStaking(IERC20(c.coin));
         d.creatorPayout =
-            new CreatorPayout(d.swapConfig, c.payoutAddress, Elysium.USDC, Elysium.WHYPE, Elysium.KNTQ, c.liquidReserve);
+            new CreatorPayout(d.swapConfig, c.payoutAddress, Elysium.USDC, Elysium.WHYPE, Elysium.KNTQ, c.coin);
         d.khypeRate = new TwapRateProvider(d.oracle, khypeWhype.toId(), true);
         // KNTQ bucket: bridged to HyperEVM, staked as sKNTQ and locked there.
         d.bridgeOut = new BridgeOut(
@@ -148,7 +148,7 @@ abstract contract LiquidReserveDeployer is Script {
         d.allocator = new InflowAllocator(
             d.swapConfig,
             LockedReserve(predictedReserve),
-            [Elysium.KHYPE, Elysium.KNTQ, c.liquidReserve],
+            [Elysium.KHYPE, Elysium.KNTQ, c.coin],
             [predictedReserve, address(d.bridgeOut), predictedReserve]
         );
         d.yieldRouter = new YieldRouter(
@@ -157,14 +157,14 @@ abstract contract LiquidReserveDeployer is Script {
             address(d.creatorPayout),
             address(d.allocator),
             d.staking,
-            c.liquidReserve,
+            c.coin,
             Elysium.KNTQ,
             Elysium.WHYPE,
             Elysium.ASCEND_BURN_SINK
         );
-        // Elysium reserve assets: kHYPE, $liquid. (Staked KNTQ is locked on HyperEVM.)
+        // Elysium reserve assets: kHYPE, the coin. (Staked KNTQ is locked on HyperEVM.)
         d.reserve = new LockedReserve(
-            [Elysium.KHYPE, c.liquidReserve, address(0)],
+            [Elysium.KHYPE, c.coin, address(0)],
             [IRateProvider(address(d.khypeRate)), IRateProvider(address(0)), IRateProvider(address(0))],
             address(d.yieldRouter)
         );
@@ -204,45 +204,45 @@ abstract contract LiquidReserveDeployer is Script {
         v.transferOwnership(address(d.timelock)); // timelock must acceptOwnership()
     }
 
-    function _setPools(address liquidReserve) internal {
+    function _setPools(address coin) internal {
         kntqHype = PoolKey(Currency.wrap(address(0)), Currency.wrap(Elysium.KNTQ), 3000, 60, IHooks(address(0)));
         usdcHype = PoolKey(Currency.wrap(address(0)), Currency.wrap(Elysium.USDC), 3000, 60, IHooks(address(0)));
         khypeWhype = PoolKey(
             Currency.wrap(Elysium.KHYPE), Currency.wrap(Elysium.WHYPE), 0x800000, 1, IHooks(Elysium.KHYPE_POOL_HOOK)
         );
-        (address a, address b) = liquidReserve < Elysium.KNTQ ? (liquidReserve, Elysium.KNTQ) : (Elysium.KNTQ, liquidReserve);
+        (address a, address b) = coin < Elysium.KNTQ ? (coin, Elysium.KNTQ) : (Elysium.KNTQ, coin);
         lrKntq = PoolKey(Currency.wrap(a), Currency.wrap(b), 0x800000, 200, IHooks(Elysium.ASCEND_LAUNCHPAD));
     }
 
     /// Every conversion the allocator, yield router and creator payout need.
-    function _setRoutes(Deployed memory d, address liquidReserve) internal {
+    function _setRoutes(Deployed memory d, address coin) internal {
         address K = Elysium.KNTQ;
         address KH = Elysium.KHYPE;
         address W = Elysium.WHYPE;
         address U = Elysium.USDC;
-        // Allocator: inflows -> kHYPE / KNTQ / $liquid
+        // Allocator: inflows -> kHYPE / KNTQ / the coin
         _route(d, K, KH, _p(kntqHype, khypeWhype));
-        _route(d, K, liquidReserve, _p(lrKntq));
+        _route(d, K, coin, _p(lrKntq));
         _route(d, KH, K, _p(khypeWhype, kntqHype));
-        _route(d, KH, liquidReserve, _p(khypeWhype, kntqHype, lrKntq));
-        _route(d, liquidReserve, KH, _p(lrKntq, kntqHype, khypeWhype));
-        _route(d, liquidReserve, K, _p(lrKntq));
+        _route(d, KH, coin, _p(khypeWhype, kntqHype, lrKntq));
+        _route(d, coin, KH, _p(lrKntq, kntqHype, khypeWhype));
+        _route(d, coin, K, _p(lrKntq));
         // Creator payout and burns: -> USDC / HYPE
         _route(d, K, U, _p(kntqHype, usdcHype));
         _route(d, K, W, _p(kntqHype));
         _route(d, KH, U, _p(khypeWhype, usdcHype));
         _route(d, KH, W, _p(khypeWhype));
-        _route(d, liquidReserve, U, _p(lrKntq, kntqHype, usdcHype));
-        _route(d, liquidReserve, W, _p(lrKntq, kntqHype));
+        _route(d, coin, U, _p(lrKntq, kntqHype, usdcHype));
+        _route(d, coin, W, _p(lrKntq, kntqHype));
         // Vault performance fees arrive as WHYPE and USDC.
         _route(d, W, KH, _p(khypeWhype));
         _route(d, W, K, _p(kntqHype));
-        _route(d, W, liquidReserve, _p(kntqHype, lrKntq));
+        _route(d, W, coin, _p(kntqHype, lrKntq));
         _route(d, W, U, _p(usdcHype));
         _route(d, U, W, _p(usdcHype));
         _route(d, U, KH, _p(usdcHype, khypeWhype));
         _route(d, U, K, _p(usdcHype, kntqHype));
-        _route(d, U, liquidReserve, _p(usdcHype, kntqHype, lrKntq));
+        _route(d, U, coin, _p(usdcHype, kntqHype, lrKntq));
     }
 
     /// Sets the same path on the swapper and the oracle, working out each hop's
@@ -304,7 +304,7 @@ abstract contract LiquidReserveDeployer is Script {
     }
 
     function _configFromEnv(address deployer) internal view returns (Config memory c) {
-        c.liquidReserve = vm.envAddress("LIQUID_RESERVE_TOKEN");
+        c.coin = vm.envAddress("COIN_TOKEN");
         c.feeInbox = vm.envAddress("FEE_INBOX");
         c.stakeAndLock = vm.envAddress("HYPEREVM_STAKE_AND_LOCK");
         c.bridgeMinAmount = vm.envOr("BRIDGE_MIN_KNTQ", uint256(1_000e18));
@@ -320,7 +320,7 @@ abstract contract LiquidReserveDeployer is Script {
         console2.log("UniswapV4Swapper   :", address(d.swapper));
         console2.log("V4TwapOracle       :", address(d.oracle));
         console2.log("SwapConfig         :", address(d.swapConfig));
-        console2.log("LiquidReserveStaking          :", address(d.staking));
+        console2.log("CoinStaking          :", address(d.staking));
         console2.log("CreatorPayout      :", address(d.creatorPayout));
         console2.log("kHYPE rate provider:", address(d.khypeRate));
         console2.log("InflowAllocator    :", address(d.allocator));
@@ -339,7 +339,7 @@ abstract contract LiquidReserveDeployer is Script {
     }
 }
 
-/// @notice Step 1, BEFORE launching $liquid on Ascend. Give the printed address to
+/// @notice Step 1, BEFORE launching the coin on Ascend. Give the printed address to
 /// Ascend as the creator-fee payout recipient.
 ///   forge script script/Deploy.s.sol:DeployInbox --rpc-url elysium --account <keystore> --broadcast
 contract DeployInbox is Script {
@@ -353,9 +353,9 @@ contract DeployInbox is Script {
 }
 
 /// @notice Step 2, AFTER the Ascend launch, from the same deployer as step 1.
-///   LIQUID_RESERVE_TOKEN=0x... FEE_INBOX=0x... TIMELOCK_PROPOSER=<safe> \
+///   COIN_TOKEN=0x... FEE_INBOX=0x... TIMELOCK_PROPOSER=<safe> \
 ///   forge script script/Deploy.s.sol:DeploySystem --rpc-url elysium --account <keystore> --broadcast
-contract DeploySystem is LiquidReserveDeployer {
+contract DeploySystem is XtrahypeDeployer {
     function run() external returns (Deployed memory d) {
         Config memory c = _configFromEnv(msg.sender);
         vm.startBroadcast();
@@ -366,14 +366,14 @@ contract DeploySystem is LiquidReserveDeployer {
 }
 
 /// @notice Dry run of steps 1 and 2 on a fork, with an existing Ascend coin
-/// standing in for $liquid. Sends nothing.
+/// standing in for the coin. Sends nothing.
 ///   forge script script/Deploy.s.sol:SimulateOnFork --fork-url elysium
-contract SimulateOnFork is LiquidReserveDeployer {
+contract SimulateOnFork is XtrahypeDeployer {
     function run() external returns (Deployed memory d) {
         address deployer = msg.sender;
         vm.deal(deployer, 10 ether); // gas for the simulation only
         Config memory c;
-        c.liquidReserve = vm.envOr("LIQUID_RESERVE_TOKEN", address(0x75E2fF9730AC84eb995D7733971821E9125c7f38));
+        c.coin = vm.envOr("COIN_TOKEN", address(0x75E2fF9730AC84eb995D7733971821E9125c7f38));
         c.payoutAddress = vm.envOr("PAYOUT_ADDRESS", Elysium.DEFAULT_PAYOUT);
         c.keeper = deployer;
         c.timelockProposer = deployer;

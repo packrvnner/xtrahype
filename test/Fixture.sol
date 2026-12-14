@@ -10,7 +10,7 @@ import {SwapConfig} from "../src/SwapConfig.sol";
 import {ISwapper} from "../src/interfaces/ISwapper.sol";
 import {IPriceOracle} from "../src/interfaces/IPriceOracle.sol";
 import {IRateProvider} from "../src/interfaces/IRateProvider.sol";
-import {LiquidReserveStaking} from "../src/LiquidReserveStaking.sol";
+import {CoinStaking} from "../src/CoinStaking.sol";
 import {CreatorPayout} from "../src/CreatorPayout.sol";
 import {InflowAllocator} from "../src/InflowAllocator.sol";
 import {YieldRouter} from "../src/YieldRouter.sol";
@@ -34,7 +34,7 @@ abstract contract Fixture is Test {
     MockSwapper internal swapper;
     SwapConfig internal cfg;
 
-    LiquidReserveStaking internal staking;
+    CoinStaking internal staking;
     CreatorPayout internal creatorPayout;
     InflowAllocator internal allocator;
     YieldRouter internal yieldRouter;
@@ -46,7 +46,7 @@ abstract contract Fixture is Test {
 
     function setUp() public virtual {
         kntq = new MockERC20("Kinetiq", "KNTQ", 18);
-        lr = new MockERC20("Liquid Reserve", "LR", 18);
+        lr = new MockERC20("Coin", "COIN", 18);
         usdc = new MockERC20("USD Coin", "USDC", 6);
         whype = new MockERC20("Wrapped HYPE", "WHYPE", 18);
         khype = new MockRateToken("Kinetiq Staked HYPE", "kHYPE");
@@ -61,7 +61,7 @@ abstract contract Fixture is Test {
         swapper = new MockSwapper(oracle);
         cfg = new SwapConfig(timelock, ISwapper(address(swapper)), IPriceOracle(address(oracle)), 100);
 
-        staking = new LiquidReserveStaking(lr);
+        staking = new CoinStaking(lr);
         creatorPayout = new CreatorPayout(cfg, creator, address(usdc), address(whype), address(kntq), address(lr));
 
         // allocator -> yieldRouter -> reserve form a cycle of immutables, so the

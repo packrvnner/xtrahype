@@ -14,7 +14,7 @@ export interface ElysiumConfig {
   reserve?: string;
   bridgeOut?: string;
   staking?: string;
-  ascendEscrow?: string; // $liquid's CreatorEscrow (from Ascend's EscrowLaunched event)
+  ascendEscrow?: string; // the coin's CreatorEscrow (from Ascend's EscrowLaunched event)
   vaults?: string[]; // LiquidityVault addresses to harvest
   tokens: Record<string, string>; // symbol -> address, every token that can flow through
 }

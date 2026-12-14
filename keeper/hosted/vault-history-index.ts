@@ -23,7 +23,7 @@ Deno.serve(async (req: Request) => {
     const now = Date.now() / 1000;
     const sec = (ts: string) => Math.round(Date.parse(ts) / 1000);
     // "ALL" covers only as far back as there is data, so its points are spread over the real history.
-    // For a $liquid vault that includes Ascend's pool, which is older than the vault's own.
+    // For a coin vault that includes Ascend's pool, which is older than the vault's own.
     let seen = span;
     if (q.get("window") === "ALL") {
       const firstOf = async (p: string) => {

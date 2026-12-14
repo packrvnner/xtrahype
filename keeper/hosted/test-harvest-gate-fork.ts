@@ -50,7 +50,7 @@ const roundTrip = () => {
 console.log("1. the job's list and its decision right now");
 let r = await run({ DRY_RUN: "1" });
 for (const v of r.vaults) console.log(`       ${v.name}: ${v.action}, ${v.reason}`);
-check("the job looks after exactly the four vaults in use", r.vaults.map((v) => v.name).join(",") === "HYPE-USDC,HYPE-KNTQ,HYPE-$liquid,wANTx-USDC");
+check("the job looks after exactly the four vaults in use", r.vaults.map((v) => v.name).join(",") === "HYPE-USDC,HYPE-KNTQ,HYPE-the coin,wANTx-USDC");
 check("it states the new rule", r.vaults.every((v) => !/compounding at/.test(v.reason) || /compounding at 10 times/.test(v.reason)));
 const start = times(row(r).reason);
 

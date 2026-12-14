@@ -14,11 +14,11 @@ import { hedgedTvl, hedgedLive, hedgedCut } from "./hedged.js";
 const ui = { vol: 55, tvl: 40, band: 2, apr: 2.5, vapr: 15 };
 const tvlOf = (v) => { const raw = 10 ** (3 + (v / 100) * 4); const mag = 10 ** Math.floor(Math.log10(raw)); return Math.round(raw / (mag / 10)) * (mag / 10); }; // $1K .. $10M
 const WAIT = [["HYPE", "HYPE"], ["USDC", "USDC"], ["KNTQ", "KNTQ"]]; // tokens the vaults pay their fee in
-// Fee tokens that came later: the staking vault pays in kHYPE, the HYPE-$liquid vault partly in $liquid, the ANTx-USDC
+// Fee tokens that came later: the staking vault pays in kHYPE, the HYPE-the coin vault partly in the coin, the ANTx-USDC
 // vault partly in wANTx, the NVDAx-USDC vault partly in wNVDAx. They are read after everything else, so the
 // positions above never move, and each is listed only while some of it is waiting (and only once the token is in
 // deployment.json).
-const WAIT_MORE = ["kHYPE", "$liquid", "wANTx", "wNVDAx"];
+const WAIT_MORE = ["kHYPE", "the coin", "wANTx", "wNVDAx"];
 
 const PRE = { target: "0xd4b83992", principal: "0x2ce0f9d6", valueOf: "0xa48028aa" };
 
@@ -123,11 +123,11 @@ function model(S) {
 function header(S) {
   const pre = S.inbox?.pre, launched = isLaunched(S.cfg) || !!pre?.live, fl = flow(S);
   const lede = isLaunched(S.cfg) ? "The reserve's holdings, what flows into it and what its yield pays for, read straight from the chain."
-    : pre?.live && fl.full ? "The reserve is live. The protocol's cut of vault and staking fees and $liquid's share of its own trading fee arrive here. Nine tenths buy kHYPE, staked HYPE, and lock it for good. One tenth buys $liquid for the drop, or is burned once the drop is full."
-    : pre?.live ? "The reserve is live. The protocol's cut of vault fees and the $liquid coin's creator fees buy kHYPE and KNTQ, stake them and lock them for good. The $liquid share waits as USDC: the contract that buys and locks $liquid is not built yet."
+    : pre?.live && fl.full ? "The reserve is live. The protocol's cut of vault and staking fees and the coin's share of its own trading fee arrive here. Nine tenths buy kHYPE, staked HYPE, and lock it for good. One tenth buys the coin for the drop, or is burned once the drop is full."
+    : pre?.live ? "The reserve is live. The protocol's cut of vault fees and the coin coin's creator fees buy kHYPE and KNTQ, stake them and lock them for good. The coin share waits as USDC: the contract that buys and locks the coin is not built yet."
     : pre?.deployed ? "The reserve contracts are deployed but the vaults' fee contract is not connected to them yet. Until it is, the protocol's cut collects in a holding contract, shown live below."
     : "The reserve contracts are not deployed yet. Until they are, the protocol's cut of vault fees collects in a holding contract, shown live below, and goes in on day one.";
-  const pill = isLaunched(S.cfg) ? "Reserve live" : pre?.live ? (fl.drop ? "Reserve live" : "Reserve live · $liquid share waiting") : pre?.deployed ? "Deployed · not connected yet" : "Collecting · reserve not deployed yet";
+  const pill = isLaunched(S.cfg) ? "Reserve live" : pre?.live ? (fl.drop ? "Reserve live" : "Reserve live · the coin share waiting") : pre?.deployed ? "Deployed · not connected yet" : "Collecting · reserve not deployed yet";
   return `<section class="pagehead">${eyebrow("Reserve")}<h1>Everything in it. <em>Every dollar's path.</em></h1>
     <p class="lede">${lede}</p>
     <div style="margin-top:16px"><span class="pill ${launched ? "live" : ""}"><span class="dot ${launched ? "on pulse" : ""}" ${launched ? "" : 'style="background:var(--warn)"'}></span>${pill}</span></div></section>`;
@@ -154,20 +154,20 @@ function stats(S) {
 
 function inside(S) {
   const launched = isLaunched(S.cfg), r = S.reserves, inbox = S.inbox, fl = flow(S), d = S.drop;
-  const kpx = S.market?.usd?.kHYPE ?? S.market?.usd?.HYPE ?? 0, lpx = S.market?.usd?.["$liquid"];
+  const kpx = S.market?.usd?.kHYPE ?? S.market?.usd?.HYPE ?? 0, lpx = S.market?.usd?.["the coin"];
   const yieldMore = d?.flow?.yieldWaiting ?? 0; // kHYPE past the creator's split, waiting to be divided
   const row = (where, asset, amt, value, status) => `<tr><td>${where}</td><td class="l">${asset}</td><td>${amt}</td><td>${value}</td><td class="l">${status}</td></tr>`;
   const waiting = (inbox?.rows ?? []).map((x) => row("Holding contract", esc(x.sym), amount(x.amount), usd(x.usd), "Waiting")).join("");
-  const target = [["kHYPE", "Staked HYPE · Elysium", 0.4, SER[0]], ["sKNTQ", "Staked KNTQ · HyperEVM", 0.4, SER[1]], ["$liquid", "$liquid · Elysium", 0.2, SER[2]]];
+  const target = [["kHYPE", "Staked HYPE · Elysium", 0.4, SER[0]], ["sKNTQ", "Staked KNTQ · HyperEVM", 0.4, SER[1]], ["the coin", "the coin · Elysium", 0.2, SER[2]]];
   const pre = inbox?.pre;
   const held = pre?.deployed && !launched
     ? [
         row("Reserve · Elysium", "kHYPE", amount(pre.khype), usd(pre.khypeUsd), "Locked"),
         row("Reserve · HyperEVM", "sKNTQ", pre.skntq == null ? "—" : `${amount(pre.skntq)} KNTQ`, pre.skntq == null ? "—" : usd(pre.skntqUsd), pre.skntq == null ? "Unreachable" : "Locked"),
         row("Bridge", "KNTQ", amount(pre.kntqBridge), usd(pre.kntqBridgeUsd), "To HyperEVM"),
-        row(fl.drop ? "Set aside · half reserve, half drop" : "$liquid share", "USDC", amount(pre.usdcParked), usd(pre.usdcParked), "Waiting"),
+        row(fl.drop ? "Set aside · half reserve, half drop" : "the coin share", "USDC", amount(pre.usdcParked), usd(pre.usdcParked), "Waiting"),
         row("Staking yield", "kHYPE", amount(pre.yieldKhype + yieldMore), usd(pre.yieldUsd + yieldMore * kpx), "Waiting"),
-        ...(fl.drop && d ? [row("The drop · bot's wallet", "$liquid", amount(d.held), isFinite(lpx) ? usd(d.held * lpx) : "—", "Held, not locked")] : []),
+        ...(fl.drop && d ? [row("The drop · bot's wallet", "the coin", amount(d.held), isFinite(lpx) ? usd(d.held * lpx) : "—", "Held, not locked")] : []),
         ...pre.creator.filter((x) => x.amount > 0).map((x) => row("Creator cut, going to the reserve", esc(x.sym), amount(x.amount), usd(x.usd), "Waiting")),
       ].join("")
     : target.map(([sym, where]) => {
@@ -188,7 +188,7 @@ function inside(S) {
         <div style="margin-top:14px">${segbar(fl.split.map((q) => ({ name: q.sym, value: q.share, color: q.color })), { tall: true })}
         ${legend(fl.split.map((q) => ({ name: q.sym, color: q.color, note: `${share(q.share)} · ${q.where}` })))}</div>
         <p class="note">${fl.full
-          ? `Of every dollar that arrives, ${Math.round(fl.khype * 100)} cents buy kHYPE and are locked: nobody can withdraw them, and only their staking yield comes back out. ${Math.round(fl.toDrop * 100)} cents buy $liquid for the drop, a wallet run by the protocol's bot, until it holds ${share(fl.capShare)} of the $liquid that has not been burned; after that they are burned instead. Until ${esc(fl.since)} the split was 40 / 40 / 20: the staked KNTQ locked then stays locked on HyperEVM, and a fee paid in KNTQ still sends 40% of itself there. The split is set by contracts the 48-hour timelock controls, so the owner can change it, two days ahead and in public. What is already locked cannot be taken out.`
+          ? `Of every dollar that arrives, ${Math.round(fl.khype * 100)} cents buy kHYPE and are locked: nobody can withdraw them, and only their staking yield comes back out. ${Math.round(fl.toDrop * 100)} cents buy the coin for the drop, a wallet run by the protocol's bot, until it holds ${share(fl.capShare)} of the coin that has not been burned; after that they are burned instead. Until ${esc(fl.since)} the split was 40 / 40 / 20: the staked KNTQ locked then stays locked on HyperEVM, and a fee paid in KNTQ still sends 40% of itself there. The split is set by contracts the 48-hour timelock controls, so the owner can change it, two days ahead and in public. What is already locked cannot be taken out.`
           : `Of every dollar that arrives, ${fl.splitText}. Nobody can withdraw what is locked; only its staking yield comes back out.`}</p></div>
     </div></section>`;
 }
@@ -213,7 +213,7 @@ function paintModel(S, root) {
       ${tile("Protocol revenue", usd(m.revenue), "token fee share + vault cut")}
       ${tile("Locked into the reserve", usd(m.locked), "fees locked, plus compounded yield")}
       ${fl.drop ? tile("Bought for the drop", usd(m.drop), "a tenth of fees in, plus its share of yield") : tile("Set aside", usd(m.toReserve * fl.aside), "held as USDC")}
-      ${tile("Buybacks and burns", usd(m.buybacks), "$liquid bought and burned by Ascend")}
+      ${tile("Buybacks and burns", usd(m.buybacks), "the coin bought and burned by Ascend")}
       ${tile("Holder and staker rewards", usd(m.holders), "Ascend's holder share + reward pools")}
       ${tile("Reserve yield", usd(m.yieldYear), `on staked HYPE, at ${ui.apr.toFixed(1)}%`)}
       ${tile("To the creator", usd(m.creator), m.vaultToCreator > 0 ? "fee share, reserve yield, a fifth of the vault cut" : "fee share + reserve yield, no vault fees")}
@@ -221,7 +221,7 @@ function paintModel(S, root) {
     </div>
     <div class="card" style="margin-bottom:14px"><div class="label">Where the money flows</div>
       <div class="cascade" style="margin-top:6px">
-        ${flowRow("$liquid trading fee", "$liquid's share of the 2% fee (Ascend's \"creator allocation\")", t.alloc, [
+        ${flowRow("the coin trading fee", "the coin's share of the 2% fee (Ascend's \"creator allocation\")", t.alloc, [
           { name: "Holders (Ascend)", value: t.holders, share: 25, color: SER[3] }, { name: "Buyback and burn", value: t.buyback, share: 25, color: SER[2] },
           { name: toReserve, value: t.reserve, share: 40, color: SER[0] }, { name: "Creator's wallet", value: t.creator, share: 10, color: SER[4] }])}
         ${m.vaultToCreator > 0
@@ -229,7 +229,7 @@ function paintModel(S, root) {
             { name: toReserve, value: m.vaultCut - m.vaultToCreator, share: 80, color: SER[0] }, { name: "Creator's wallet", value: m.vaultToCreator, share: 20, color: SER[4] }])
           : flowRow("Vault fees", "the protocol's 20% cut, none of it to the creator", m.vaultCut, [
             { name: toReserve, value: m.vaultCut, share: 100, color: SER[0] }])}
-        ${flowRow(toReserve, fl.full ? "nine tenths locked as staked HYPE, one tenth buys $liquid for the drop" : "divided as the chain has it today", m.toReserve,
+        ${flowRow(toReserve, fl.full ? "nine tenths locked as staked HYPE, one tenth buys the coin for the drop" : "divided as the chain has it today", m.toReserve,
           fl.split.map((q) => ({ name: q.name, value: m.toReserve * q.share, share: q.share * 100, color: q.color })))}
         ${flowRow("Reserve yield", "the only thing that ever leaves the reserve, divided by today's shares", m.yieldYear,
           fl.yieldParts.map((q) => ({ name: q.name, value: m.yieldYear * q.share, share: q.share * 100, color: q.color })))}
@@ -247,10 +247,10 @@ function projection() {
     <div class="sec-head"><div>${eyebrow("One year, modelled")}<h2>Revenue, buybacks, <em>rewards.</em></h2></div></div>
     <div class="notice" style="margin-bottom:14px"><span class="dot"></span><div><b>This is a projection, not data.</b> It assumes the trading volume, vault size, vault earnings and prices you set stay constant for a year, counts staking yield on kHYPE only, and divides fees and yield the way they are divided today. The owner can change the yield shares. Real results will differ.</div></div>
     <div class="card" style="margin-bottom:14px"><div class="model" style="grid-template-columns:repeat(auto-fit,minmax(210px,1fr))">
-      <div class="ctrl"><label for="r-vol"><span>$liquid trading volume</span><b id="r-vol-v"></b></label><input id="r-vol" type="range" min="0" max="100" step="1" value="${ui.vol}" /></div>
+      <div class="ctrl"><label for="r-vol"><span>the coin trading volume</span><b id="r-vol-v"></b></label><input id="r-vol" type="range" min="0" max="100" step="1" value="${ui.vol}" /></div>
       <div class="ctrl"><label for="r-tvl"><span>Money in the vaults</span><b id="r-tvl-v"></b></label><input id="r-tvl" type="range" min="0" max="100" step="1" value="${ui.tvl}" /></div>
       <div class="ctrl"><label for="r-vapr"><span>Vault fee earnings</span><b id="r-vapr-v"></b></label><input id="r-vapr" type="range" min="0" max="60" step="1" value="${ui.vapr}" /></div>
-      <div class="ctrl"><label for="r-band"><span>$liquid market cap</span></label><select id="r-band">${BANDS.map((b, i) => `<option value="${i}"${i === ui.band ? " selected" : ""}>${b.name}</option>`).join("")}</select></div>
+      <div class="ctrl"><label for="r-band"><span>the coin market cap</span></label><select id="r-band">${BANDS.map((b, i) => `<option value="${i}"${i === ui.band ? " selected" : ""}>${b.name}</option>`).join("")}</select></div>
       <div class="ctrl"><label for="r-apr"><span>kHYPE staking yield</span><b id="r-apr-v"></b></label><input id="r-apr" type="range" min="0" max="10" step="0.5" value="${ui.apr}" /></div>
     </div></div>
     <div id="r-out"></div></section>`;
@@ -261,8 +261,8 @@ function liveFlows(S) {
   const soon = "not built yet";
   const sum = (rows) => rows.reduce((a, e) => a + e.amount, 0);
   const t = [
-    tile("Bought back and burned", launched && h ? amount(sum(h.buys.filter((e) => e.kind.startsWith("burn")))) : "—", launched ? "$liquid, all time" : soon),
-    tile("Paid to stakers", launched ? val(f?.stakersLr, amount) : "—", launched ? "$liquid, all time" : soon),
+    tile("Bought back and burned", launched && h ? amount(sum(h.buys.filter((e) => e.kind.startsWith("burn")))) : "—", launched ? "the coin, all time" : soon),
+    tile("Paid to stakers", launched ? val(f?.stakersLr, amount) : "—", launched ? "the coin, all time" : soon),
     tile("Staking APR", launched && s ? (s.total === 0 ? "no stakers yet" : s.streaming ? pct(s.apr) : "between periods") : "—", launched ? "paid from reserve yield" : soon),
     tile("Yield harvested", launched ? val(f?.harvestedUsd, usd) : "—", launched ? "all time" : "starts when the reserve is deployed"),
   ];
@@ -272,7 +272,7 @@ function liveFlows(S) {
     <div class="tiles">${t.join("")}</div></section>`;
 }
 
-// Buybacks and holder rewards are paid from $liquid's trading fees by Ascend's own fee contract. These are read
+// Buybacks and holder rewards are paid from the coin's trading fees by Ascend's own fee contract. These are read
 // from the chain: what it has set aside so far, what has been burned, the reserve's yield that is waiting, and,
 // once they are in force, the drop and the shares the yield is divided by.
 function feeFlows(S, sum) {
@@ -284,7 +284,7 @@ function feeFlows(S, sum) {
   const burned = h ? sum(h.buys.filter((e) => e.kind.startsWith("burn"))) : undefined;
   const yieldUsd = fl.yieldOn ? yieldKhype * kpx : pre?.yieldUsd ?? 0;
   const t = [
-    tile("Bought back and burned", val(burned, amount), burned > 0 ? "$liquid, all time" : "$liquid · Ascend's buyback has not run yet"),
+    tile("Bought back and burned", val(burned, amount), burned > 0 ? "the coin, all time" : "the coin · Ascend's buyback has not run yet"),
     tile("Set aside for buybacks", a ? inPair(a.buyback) : val(undefined), `${a ? worth(a.buyback) : ""}25% of Ascend's fees, all time`),
     tile("Earned for holders", a ? inPair(a.holders) : val(undefined), `${a ? worth(a.holders) : ""}25% of Ascend's fees, paid out by Ascend`),
     fl.yieldOn
@@ -295,14 +295,14 @@ function feeFlows(S, sum) {
   // a reward pool whose staking token is not on Elysium yet cannot take deposits: its share waits in the pool
   const noToken = Object.entries(S.pools ?? {}).filter(([, x]) => x?.exists && !x.tokenExists).map(([k]) => S.cfg.elysium.rewardPools?.[k]?.symbol).filter(Boolean);
   const dropCard = fl.drop && d ? `<div class="card"><div class="label">The drop</div>
-      <div style="margin-top:8px">${kv("Holds", `${amount(d.held)} $liquid`)}${kv("Full at", `${amount(d.cap)} $liquid`)}${kv("Level", pct(d.level, d.level > 0 && d.level < 0.1 ? 2 : 1))}${kv("Burned by the drop", `${amount(d.burnedByDrop)} $liquid`)}</div>
-      <p class="note">A wallet run by the protocol's bot: ${explorer(S.cfg, "elysium", "address", d.wallet)}. It is not locked. A tenth of every fee buys $liquid for it until it holds ${share(fl.capShare)} of the $liquid that has not been burned. From then on that tenth is burned instead.</p></div>` : "";
+      <div style="margin-top:8px">${kv("Holds", `${amount(d.held)} the coin`)}${kv("Full at", `${amount(d.cap)} the coin`)}${kv("Level", pct(d.level, d.level > 0 && d.level < 0.1 ? 2 : 1))}${kv("Burned by the drop", `${amount(d.burnedByDrop)} the coin`)}</div>
+      <p class="note">A wallet run by the protocol's bot: ${explorer(S.cfg, "elysium", "address", d.wallet)}. It is not locked. A tenth of every fee buys the coin for it until it holds ${share(fl.capShare)} of the coin that has not been burned. From then on that tenth is burned instead.</p></div>` : "";
   const yieldCard = fl.yieldOn ? `<div class="card"><div class="label">Where the reserve's yield goes</div>
       <div style="margin-top:14px">${segbar(fl.yieldParts.map((q) => ({ name: q.name, value: q.share, color: q.color })), { tall: true })}
       ${legend(fl.yieldParts.map((q) => ({ name: q.name, color: q.color, note: share(q.share) })))}</div>
       <p class="note">A fifth goes to the creator's wallet, through a splitter that cannot be changed. The rest is divided by the yield director${fl.sharesText ? `: today ${esc(fl.sharesText)}` : ""}. The owner can change these shares at any time, including to zero; a new destination takes the 48-hour timelock.${noToken.length ? ` ${esc(noToken.join(" and "))} does not exist on Elysium yet, so its pool's share waits in the pool.` : ""} While the reserve is small, so is its yield: it is passed on only once it is worth at least $0.50 and ten times the network fee.</p></div>` : "";
   return `<div class="tiles">${t.join("")}</div>
-    <p class="note" style="margin-left:4px">Read from Elysium just now. Buybacks and holder rewards are paid from $liquid's trading fees by Ascend: a quarter buys back and burns $liquid, a quarter goes to holders.${fl.yieldOn ? "" : " The reserve's own yield is collected and waits; the step that divides it is not in force yet."}</p>
+    <p class="note" style="margin-left:4px">Read from Elysium just now. Buybacks and holder rewards are paid from the coin's trading fees by Ascend: a quarter buys back and burns the coin, a quarter goes to holders.${fl.yieldOn ? "" : " The reserve's own yield is collected and waits; the step that divides it is not in force yet."}</p>
     ${dropCard || yieldCard ? `<div class="two" style="margin-top:14px">${dropCard}${yieldCard}</div>` : ""}`;
 }
 

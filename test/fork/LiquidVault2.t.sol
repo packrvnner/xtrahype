@@ -9,7 +9,7 @@ import {StateLibrary} from "v4-core/src/libraries/StateLibrary.sol";
 import {LiquidityVault} from "../../src/vaults/LiquidityVault.sol";
 import {LiquidVaultLaunch2} from "../../src/launch/LiquidVaultLaunch2.sol";
 
-/// @notice The 0.5% HYPE / $liquid vault on a copy of Elysium mainnet, with the real coin and
+/// @notice The 0.5% HYPE / the coin vault on a copy of Elysium mainnet, with the real coin and
 /// the trading apps' real router.
 ///
 ///   ELYSIUM_FORK=true forge test --match-contract LiquidVault2Fork -vv
@@ -109,8 +109,8 @@ contract LiquidVault2ForkTest is Test {
         }
         uint256 got = IERC20(LIQUID).balanceOf(buyer);
         console2.log("app router call went through:", ok);
-        console2.log("$liquid the app user received for 0.01 HYPE:", got / 1e18);
-        assertTrue(ok, "the apps' router must accept a $liquid buy through this pool");
+        console2.log("the coin the app user received for 0.01 HYPE:", got / 1e18);
+        assertTrue(ok, "the apps' router must accept a coin buy through this pool");
         assertGt(got, 150_000e18, "filled from the vault's pool at about the market price");
     }
 
@@ -141,7 +141,7 @@ contract LiquidVault2ForkTest is Test {
         (uint160 back,,,) = PM.getSlot0(launch.poolId());
         assertApproxEqRel(_liquidPerHype(back), market, 0.001e18, "back at Ascend's price");
         assertEq(address(PM).balance, pmHype, "no HYPE moved");
-        assertEq(IERC20(LIQUID).balanceOf(address(PM)), pmLiquid, "no $liquid moved");
+        assertEq(IERC20(LIQUID).balanceOf(address(PM)), pmLiquid, "no the coin moved");
 
         _firstDeposit(1_000_000e18);
         vm.expectRevert(LiquidVaultLaunch2.PoolHasLiquidity.selector);
@@ -192,9 +192,9 @@ contract LiquidVault2LiveTest is Test {
         (bool ok5, uint256 got5) = _buy(5_000, 100, 0.01 ether);
         (bool ok2, uint256 got2) = _buy(20_000, 200, 0.01 ether);
         (bool okBig, uint256 gotBig) = _buy(5_000, 100, 0.05 ether);
-        console2.log("0.01 HYPE, 0.5% pool settings: call ok", ok5, "| $liquid received:", got5 / 1e18);
-        console2.log("0.01 HYPE, 2% pool settings:   call ok", ok2, "| $liquid received:", got2 / 1e18);
-        console2.log("0.05 HYPE, 0.5% pool settings: call ok", okBig, "| $liquid received:", gotBig / 1e18);
+        console2.log("0.01 HYPE, 0.5% pool settings: call ok", ok5, "| the coin received:", got5 / 1e18);
+        console2.log("0.01 HYPE, 2% pool settings:   call ok", ok2, "| the coin received:", got2 / 1e18);
+        console2.log("0.05 HYPE, 0.5% pool settings: call ok", okBig, "| the coin received:", gotBig / 1e18);
         assertGt(got5, 0, "a small app buy is filled from the 0.5% vault's pool");
     }
 }

@@ -24,8 +24,8 @@ interface IWrappedHype2 {
 }
 
 /// @notice The drop feeder against the LIVE reserve on a copy of Elysium mainnet: the real oracle, swapper,
-/// SwapConfig, locked reserve, the contract where the 20% USDC share waits, Ascend's $liquid pool and burn address.
-/// The timelock's part (routes for USDC to $liquid, and pointing the waiting contract at the feeder) is done as
+/// SwapConfig, locked reserve, the contract where the 20% USDC share waits, Ascend's the coin pool and burn address.
+/// The timelock's part (routes for USDC to the coin, and pointing the waiting contract at the feeder) is done as
 /// the timelock.
 ///
 ///   ELYSIUM_FORK=true forge test --match-contract DropFeederFork -vv
@@ -77,7 +77,7 @@ contract DropFeederForkTest is Test {
         // ---- the timelock's part
         vm.startPrank(TIMELOCK);
         (,, uint32 lastTime,,,,) = ORACLE.feeds(ascendId);
-        if (lastTime == 0) ORACLE.addFeed(ascend); // comes with the $liquid route's own timelock step
+        if (lastTime == 0) ORACLE.addFeed(ascend); // comes with the coin route's own timelock step
         PoolId[] memory path = new PoolId[](2);
         path[0] = hypeUsdcId;
         path[1] = ascendId;
@@ -87,7 +87,7 @@ contract DropFeederForkTest is Test {
         ORACLE.setRoute(USDC, LIQUID, path, fees);
         UniswapV4Swapper.Hop[] memory hops = new UniswapV4Swapper.Hop[](2);
         hops[0] = UniswapV4Swapper.Hop(UniswapV4Swapper.HopKind.V4_SWAP, hypeUsdc, false, address(0)); // USDC in, HYPE out
-        hops[1] = UniswapV4Swapper.Hop(UniswapV4Swapper.HopKind.V4_SWAP, ascend, false, address(0)); // HYPE in, $liquid out
+        hops[1] = UniswapV4Swapper.Hop(UniswapV4Swapper.HopKind.V4_SWAP, ascend, false, address(0)); // HYPE in, the coin out
         SWAPPER.setRoute(USDC, LIQUID, hops);
         LIQUID_WAIT.setTarget(address(feeder));
         vm.stopPrank();
@@ -125,7 +125,7 @@ contract DropFeederForkTest is Test {
         return IERC20(USDC).balanceOf(address(feeder));
     }
 
-    /// Puts `amount` of $liquid in a wallet, taken from the pool manager's holdings (test only).
+    /// Puts `amount` of the coin in a wallet, taken from the pool manager's holdings (test only).
     function _giveLiquid(address to, uint256 amount) internal {
         vm.prank(POOL_MANAGER);
         IERC20(LIQUID).transfer(to, amount);
@@ -133,7 +133,7 @@ contract DropFeederForkTest is Test {
 
     function _nothingLeft() internal view {
         assertEq(IERC20(KHYPE).balanceOf(address(feeder)), 0, "feeder holds kHYPE");
-        assertEq(IERC20(LIQUID).balanceOf(address(feeder)), 0, "feeder holds $liquid");
+        assertEq(IERC20(LIQUID).balanceOf(address(feeder)), 0, "feeder holds the coin");
         assertEq(IERC20(WHYPE).balanceOf(address(feeder)), 0, "feeder holds WHYPE");
     }
 
@@ -163,7 +163,7 @@ contract DropFeederForkTest is Test {
         assertApproxEqRel(toReserve, expectKhype, 0.01e18, "half buys kHYPE at the average price");
         assertGt(RESERVE.principal(KHYPE), principal0, "locked as principal");
         assertEq(IERC20(LIQUID).balanceOf(BOT) - drop0, toDrop);
-        assertApproxEqRel(toDrop, expectLiquid, 0.01e18, "half buys $liquid at the average price");
+        assertApproxEqRel(toDrop, expectLiquid, 0.01e18, "half buys the coin at the average price");
         assertEq(toBurn, 0, "nothing burns while the drop has room");
         assertEq(IERC20(USDC).balanceOf(address(feeder)), 0);
         assertEq(feeder.usdcUsed(), usdcIn);
@@ -173,7 +173,7 @@ contract DropFeederForkTest is Test {
         _nothingLeft();
         console2.log("USDC used:", usdcIn);
         console2.log("kHYPE locked (wei):", toReserve);
-        console2.log("$liquid to the drop (whole tokens):", toDrop / 1e18);
+        console2.log("the coin to the drop (whole tokens):", toDrop / 1e18);
         console2.log("drop is full at (whole tokens):", feeder.cap() / 1e18);
     }
 
@@ -245,7 +245,7 @@ contract DropFeederForkTest is Test {
         uint256 usdcIn = _forward();
         uint256 half = usdcIn * 5000 / 10_000;
         uint256 fair = ORACLE.quote(USDC, LIQUID, half);
-        // the average says $liquid is 5% cheaper than the pool will give
+        // the average says the coin is 5% cheaper than the pool will give
         vm.mockCall(address(ORACLE), abi.encodeCall(IPriceOracle.quote, (USDC, LIQUID, half)), abi.encode(fair * 105 / 100));
         vm.expectRevert();
         feeder.feed(type(uint256).max);
@@ -320,10 +320,10 @@ contract DropFeederForkTest is Test {
 
         uint256 lockedInHype = (IERC20(KHYPE).balanceOf(address(RESERVE)) - khype0) * 1 ether / khypePerHype;
         assertApproxEqRel(lockedInHype, fee * 9 / 10, 0.012e18, "90% of the fee is locked as staked HYPE");
-        assertApproxEqRel(IERC20(LIQUID).balanceOf(BOT) - drop0, liquidFor10, 0.015e18, "10% of the fee reaches the drop as $liquid");
+        assertApproxEqRel(IERC20(LIQUID).balanceOf(BOT) - drop0, liquidFor10, 0.015e18, "10% of the fee reaches the drop as the coin");
         assertEq(IERC20(KNTQ).balanceOf(0x0423ba7C14b3B0c986b1B6858598439A251Cc7d4), kntq0, "no KNTQ");
         _nothingLeft();
         console2.log("of a 0.3 HYPE fee, locked as staked HYPE (in HYPE, wei):", lockedInHype);
-        console2.log("$liquid to the drop (whole tokens):", (IERC20(LIQUID).balanceOf(BOT) - drop0) / 1e18);
+        console2.log("the coin to the drop (whole tokens):", (IERC20(LIQUID).balanceOf(BOT) - drop0) / 1e18);
     }
 }

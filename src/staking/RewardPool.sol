@@ -6,8 +6,8 @@ import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol
 import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
 
 /// @title RewardPool
-/// @notice Deposit one token, earn another. Used for the boost paid in $liquid to people who stake with Liquid
-/// Reserve: they deposit their staking token (liquidHYPE, liquidKNTQ, a vault's shares) here, earn $liquid for
+/// @notice Deposit one token, earn another. Used for the boost paid in the coin to people who stake with Liquid
+/// Reserve: they deposit their staking token (liquidHYPE, liquidKNTQ, a vault's shares) here, earn the coin for
 /// as long as it stays, and can take it out again at any time.
 ///
 /// Rewards are paid pro-rata to what is deposited and streamed over 7-day periods. Why streamed and queued:
@@ -17,7 +17,7 @@ import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol
 /// - Rewards that would stream while nothing is deposited go back to the queue instead of being stuck.
 /// @dev No owner; nothing here can be changed. Anyone can add rewards. Deposits and rewards are tracked
 /// separately and balanceOf(this) is never used for accounting, so the two tokens may even be the same one.
-/// The logic is LiquidReserveStaking's, with the deposited token and the reward token made separate.
+/// The logic is CoinStaking's, with the deposited token and the reward token made separate.
 contract RewardPool is ReentrancyGuard {
     using SafeERC20 for IERC20;
 

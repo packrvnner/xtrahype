@@ -13,16 +13,16 @@ from the code here. The section [Check it yourself](#check-it-yourself) says how
 
 ## What it is
 
-- **$liquid** (token name "Liquid Reserve") is a coin launched on the Ascend launchpad on Elysium on
-  2026-11-15. The coin's contract, its trading pool and its fee split belong to Ascend. They are not
-  part of this repository.
+- **The launchpad coin.** A coin was launched on the Ascend launchpad on Elysium on 2026-11-15. The
+  coin's contract, its trading pool and its fee split belong to Ascend. They are not part of this
+  repository.
 - **The reserve.** A share of the coin's trading fees, and a share of the fees the vaults below
   collect, is converted into kHYPE (Kinetiq's staked HYPE) and deposited in
   [`LockedReserve`](src/LockedReserve.sol). That contract has no owner and no withdraw function.
   It records what was deposited. Only value above that record can leave, and only to one address
   fixed when the contract was created.
-- **The drop.** About a tenth of each fee buys $liquid. It is sent to one wallet, the bot's, until
-  that wallet holds 5% of the supply that has not been burned. After that the $liquid bought is sent
+- **The drop.** About a tenth of each fee buys the launchpad coin. It is sent to one wallet, the bot's, until
+  that wallet holds 5% of the supply that has not been burned. After that the launchpad coin bought is sent
   to Ascend's burn address. The drop sits in an ordinary wallet. It is not locked in a contract.
 - **Liquidity vaults.** Each vault holds liquidity in one Uniswap v4 pool, collects the trading fees
   and adds them back to the position. Depositors keep 80% of the fees. The other 20% is split between
@@ -52,7 +52,7 @@ from the code here. The section [Check it yourself](#check-it-yourself) says how
   bridge in batches. Each takes 20% of the yield its holdings earn as a fee. When this was written
   (November 2026) sKNTQ's rate was not rising, so liquidKNTQ was earning nothing.
 - **Reward pools.** Holders of liquidHYPE or liquidKNTQ can deposit it in a pool that hands out
-  $liquid bought with part of the reserve's yield.
+  the launchpad coin bought with part of the reserve's yield.
 
 ### How a fee moves
 
@@ -67,7 +67,7 @@ from the code here. The section [Check it yourself](#check-it-yourself) says how
    the real swapper and oracle. One exception: a fee that arrives as KNTQ still sends its own 40% to
    HyperEVM, where it is staked as sKNTQ and locked in the second reserve there.
 5. The USDC part waits in a holding contract. [`DropFeeder`](src/DropFeeder.sol) spends half of it on
-   kHYPE for the reserve and half on $liquid for the drop, or for the burn address once the drop is
+   kHYPE for the reserve and half on the launchpad coin for the drop, or for the burn address once the drop is
    full.
 6. What the reserve earns above its deposits is collected by `harvest`. A fifth goes to the creator.
    [`YieldDirector`](src/YieldDirector.sol) divides the rest by shares between: back into the reserve,
@@ -84,7 +84,7 @@ Read from the chain on 2026-11-25, for the hedged vault on 2026-11-27 and for th
 |---|---|---|
 | Owner wallet | `0x822aA88543b9da39c4c3D856857379E17526C1E8` | On each vault: set the range widths, name the keeper, set the deposit cap, pause deposits, all within limits fixed in the code. On the staking vaults: pause deposits, set the cap. On the KNTQ queue: pause deposits, name the keeper. On the yield director: change the shares between the listed destinations, at once. On the hedged vault: pause deposits, set the cap, name the keeper, set how far the short may drift before it is corrected (1% to 10%), the margin kept for it (30% to 100% of the short) and the range width, each within limits fixed in the code, and start a wind-down, which cannot be undone. On the timelock: it is the only address that may propose and carry out operations. |
 | Timelock, 48 hours | `0xa9e0FEAf8032c669803F68af7e93370D86e03c7F` | Owns `SwapConfig` (which swapper and oracle the fee path uses; the slippage limit, at most 3%), the swapper's routes, the oracle's feeds, routes and keeper list, `DropFeeder` (which wallet is the drop; a successor) and the yield director's list of destinations and its manager. Every change waits 48 hours on-chain before it can be carried out. |
-| Bot wallet | `0x0461663d46DA68264966a0670335E3ecf0b96F3C` | Keeper of the vaults: it may re-centre a vault's ranges (the vault refuses if the price has moved from the one the bot states, and enforces a 15-minute gap). Keeper of the oracle: it may take a price reading while a feed is fresh. Keeper of the KNTQ queue. Keeper of the hedged vault: it may put idle USDC into the position and move the range (the vault refuses if the pool's price is not near the one the bot states). It also holds the drop's $liquid. |
+| Bot wallet | `0x0461663d46DA68264966a0670335E3ecf0b96F3C` | Keeper of the vaults: it may re-centre a vault's ranges (the vault refuses if the price has moved from the one the bot states, and enforces a 15-minute gap). Keeper of the oracle: it may take a price reading while a feed is fresh. Keeper of the KNTQ queue. Keeper of the hedged vault: it may put idle USDC into the position and move the range (the vault refuses if the pool's price is not near the one the bot states). It also holds the drop's coins. |
 | Creator wallet | `0x9324605c9C707b2F805CCF2AC099fCA5d561DC37` | Receives the creator's share. No powers. |
 | Nobody | | `LockedReserve`, `FeeSplitter`, `InflowAllocator`, `HypeOnlyRouter`, `RewardPool`, both zaps, the price helper and the hedged vault's `FeeForwarder` have no owner. |
 
@@ -99,7 +99,7 @@ and closes its short. Withdrawals go on as before.
   multi-signature wallet, and it alone drives the timelock. The 48-hour delay is the only brake on
   what the timelock can change.
 - **The bot's wallet is a hot wallet.** Its key is stored with the hosting service that runs the bot.
-  Whoever holds that key controls the drop's $liquid and the keeper roles above.
+  Whoever holds that key controls the drop's coins and the keeper roles above.
 - **Small pools.** The fee path prices its purchases against 30-minute averages of Uniswap v4 pools
   on Elysium. Those pools are small, so their prices are cheap to move. For wANTx and wNVDAx the only
   price source is the vault's own pool. What is exposed is the fee passing through at that moment,
@@ -174,7 +174,7 @@ to its Sourcify page. The same list, for programs, is
 |---|---|---|---|
 | HYPE-USDC vault | [`0x05D6A15d864A633DF9efC082aCFf7a2AB1e44911`](https://repo.sourcify.dev/99901/0x05D6A15d864A633DF9efC082aCFf7a2AB1e44911) | [`LiquidityVaultV2`](src/vaults/LiquidityVaultV2.sol) | In use |
 | HYPE-KNTQ vault | [`0xB7A3cFE218363E158A748aDfcb1A5a5FeD41c686`](https://repo.sourcify.dev/99901/0xB7A3cFE218363E158A748aDfcb1A5a5FeD41c686) | [`LiquidityVaultV2`](src/vaults/LiquidityVaultV2.sol) | In use |
-| HYPE-$liquid vault (2% pool) | [`0xF49AAD222D3b9937371701e411c97018285E6691`](https://repo.sourcify.dev/99901/0xF49AAD222D3b9937371701e411c97018285E6691) | [`LiquidityVaultV3`](src/vaults/LiquidityVaultV3.sol) | In use |
+| HYPE vault in the launchpad coin's pool (2% pool) | [`0xF49AAD222D3b9937371701e411c97018285E6691`](https://repo.sourcify.dev/99901/0xF49AAD222D3b9937371701e411c97018285E6691) | [`LiquidityVaultV3`](src/vaults/LiquidityVaultV3.sol) | In use |
 | wANTx-USDC vault ("ANTx-USDC" on the site) | [`0xD14C956837b124483707170fa2775160B66FDA2E`](https://repo.sourcify.dev/99901/0xD14C956837b124483707170fa2775160B66FDA2E) | [`LiquidityVaultV2`](src/vaults/LiquidityVaultV2.sol) | In use |
 | wNVDAx-USDC vault ("NVDAx-USDC" on the site) | [`0x19c4acb31d505650Fb0D4A96D77fc11C0d38aEd1`](https://repo.sourcify.dev/99901/0x19c4acb31d505650Fb0D4A96D77fc11C0d38aEd1) | [`LiquidityVaultV2`](src/vaults/LiquidityVaultV2.sol) | In use |
 | MONTRA-USDC vault (joins the open 1% pool) | [`0xA5b1C3Bd8D76931a37a2e43Fbc03b658375E3479`](https://repo.sourcify.dev/99901/0xA5b1C3Bd8D76931a37a2e43Fbc03b658375E3479) | [`LiquidityVaultV2`](src/vaults/LiquidityVaultV2.sol) | In use |
@@ -192,14 +192,14 @@ to its Sourcify page. The same list, for programs, is
 | One-token deposits (first zap) | [`0x4161ec401b91653495CfE888714C51fE01988678`](https://repo.sourcify.dev/99901/0x4161ec401b91653495CfE888714C51fE01988678) | [`VaultZap`](src/vaults/VaultZap.sol) | In use |
 | One-token deposits (second zap) | [`0x5F000684c94D02ba23Cd965eaAAF2D92fA40E352`](https://repo.sourcify.dev/99901/0x5F000684c94D02ba23Cd965eaAAF2D92fA40E352) | [`VaultZapV2`](src/vaults/VaultZapV2.sol) | In use |
 | Price helper for an empty pool | [`0x26D7857d548EBADE54212BB5482f5770ae9d2548`](https://repo.sourcify.dev/99901/0x26D7857d548EBADE54212BB5482f5770ae9d2548) | [`EmptyPoolPrice`](src/vaults/EmptyPoolPrice.sol) | In use |
-| HYPE-$liquid vault (0.5% pool) | [`0x820cD36941BFd2F0FD4A30b3293f22ea687092A1`](https://repo.sourcify.dev/99901/0x820cD36941BFd2F0FD4A30b3293f22ea687092A1) | [`LiquidityVaultV3`](src/vaults/LiquidityVaultV3.sol) | Retired |
+| HYPE vault in the launchpad coin's pool (0.5% pool) | [`0x820cD36941BFd2F0FD4A30b3293f22ea687092A1`](https://repo.sourcify.dev/99901/0x820cD36941BFd2F0FD4A30b3293f22ea687092A1) | [`LiquidityVaultV3`](src/vaults/LiquidityVaultV3.sol) | Retired |
 | HYPE-USDC vault, first version | [`0xdaaac4cc69E28CD1a4A1A8F97db464375E52E298`](https://repo.sourcify.dev/99901/0xdaaac4cc69E28CD1a4A1A8F97db464375E52E298) | [`LiquidityVault`](src/vaults/LiquidityVault.sol) | Retired |
 | HYPE-KNTQ vault, first version | [`0xE78475C23691e7Fa65131C176C0D3bD5a146aDCf`](https://repo.sourcify.dev/99901/0xE78475C23691e7Fa65131C176C0D3bD5a146aDCf) | [`LiquidityVault`](src/vaults/LiquidityVault.sol) | Retired |
-| HYPE-$liquid vault (2% pool), first version | [`0xB424e3dBf7483913D9824e86d70990D11CC07ce3`](https://repo.sourcify.dev/99901/0xB424e3dBf7483913D9824e86d70990D11CC07ce3) | [`LiquidityVault`](src/vaults/LiquidityVault.sol) | Retired |
-| HYPE-$liquid vault (0.5% pool), first version | [`0x9BDCa4A12cdbc1D74B01F1b870d12166C8A0c9e2`](https://repo.sourcify.dev/99901/0x9BDCa4A12cdbc1D74B01F1b870d12166C8A0c9e2) | [`LiquidityVault`](src/vaults/LiquidityVault.sol) | Retired |
+| HYPE vault in the launchpad coin's pool (2% pool), first version | [`0xB424e3dBf7483913D9824e86d70990D11CC07ce3`](https://repo.sourcify.dev/99901/0xB424e3dBf7483913D9824e86d70990D11CC07ce3) | [`LiquidityVault`](src/vaults/LiquidityVault.sol) | Retired |
+| HYPE vault in the launchpad coin's pool (0.5% pool), first version | [`0x9BDCa4A12cdbc1D74B01F1b870d12166C8A0c9e2`](https://repo.sourcify.dev/99901/0x9BDCa4A12cdbc1D74B01F1b870d12166C8A0c9e2) | [`LiquidityVault`](src/vaults/LiquidityVault.sol) | Retired |
 | Launch contract of the first 0.5% vault (also its `realign`) | [`0xE699e8bea731851CdC7c012611512022B2313012`](https://repo.sourcify.dev/99901/0xE699e8bea731851CdC7c012611512022B2313012) | [`LiquidVaultLaunch2`](src/launch/LiquidVaultLaunch2.sol) | Retired |
 | Launcher of the first two vaults | [`0x970F124364aDeDbcA02AF70Ff7CC5171d34B58Ea`](https://repo.sourcify.dev/99901/0x970F124364aDeDbcA02AF70Ff7CC5171d34B58Ea) | [`VaultLauncher`](src/vaults/VaultLauncher.sol) | Launch only |
-| Launch contract of the first HYPE-$liquid vault | [`0xDe414f53f762cDAc89276dBD1151f810DA9C79C2`](https://repo.sourcify.dev/99901/0xDe414f53f762cDAc89276dBD1151f810DA9C79C2) | [`LiquidVaultLaunch`](src/launch/LiquidVaultLaunch.sol) | Launch only |
+| Launch contract of the first HYPE vault in the launchpad coin's pool | [`0xDe414f53f762cDAc89276dBD1151f810DA9C79C2`](https://repo.sourcify.dev/99901/0xDe414f53f762cDAc89276dBD1151f810DA9C79C2) | [`LiquidVaultLaunch`](src/launch/LiquidVaultLaunch.sol) | Launch only |
 
 ### Staking, Elysium (99901)
 
@@ -274,7 +274,7 @@ this repository yet: the vault list and the price check in the bot's vault job, 
 fee-sharing job, and the website's settings, pages and coin images. Those files also carry other
 work that has not been added here.
 
-Not deployed, although the source is here: `CreatorPayout`, `YieldRouter`, `LiquidReserveStaking`,
+Not deployed, although the source is here: `CreatorPayout`, `YieldRouter`, `CoinStaking`,
 `KinetiqRateProvider`, and the `KntqStakingVault` contract inside
 [`src/staking/KntqStakingVault.sol`](src/staking/KntqStakingVault.sol) (an earlier version of the KNTQ
 vault). They belong to the first design and are still used by tests.
@@ -383,7 +383,7 @@ charts. Every visitor's browser receives it. It is not a wallet key.
 
 ## What this repository does not cover
 
-- Other people's contracts that this system depends on: Ascend's (the $liquid coin, its pool, its fee
+- Other people's contracts that this system depends on: Ascend's (the launchpad coin, its pool, its fee
   split, its burn address), Kinetiq's (kHYPE, sKNTQ, KNTQ), Uniswap v4's pool manager, the bridge
   between Elysium and HyperEVM, the xStocks tokens, Hyperliquid's market data, Hyperliquid's exchange
   (where the hedged vault holds its short), Project X's pool, and the twelve coins the token vaults

@@ -9,10 +9,10 @@ import {Currency} from "v4-core/src/types/Currency.sol";
 import {StateLibrary} from "v4-core/src/libraries/StateLibrary.sol";
 import {LiquidityVault} from "../vaults/LiquidityVault.sol";
 
-/// @notice One transaction that opens the HYPE / $liquid liquidity vault.
+/// @notice One transaction that opens the HYPE / the coin liquidity vault.
 ///
-/// Ascend's own $liquid pool refuses outside liquidity, so the vault gets a pool
-/// of its own: native HYPE / $liquid, no hook, with the same 2% fee as Ascend's
+/// Ascend's own the coin pool refuses outside liquidity, so the vault gets a pool
+/// of its own: native HYPE / the coin, no hook, with the same 2% fee as Ascend's
 /// pool so that it does not undercut it. This contract
 ///   1. creates that pool at the price Ascend's pool shows in the same instant
 ///      (if somebody already created it, it is left as it is), and
@@ -28,7 +28,7 @@ contract LiquidVaultLaunch {
 
     LiquidityVault public immutable vault;
     PoolId public immutable poolId;
-    /// The price the pool was created at (or already had), as sqrtPriceX96 of $liquid per HYPE.
+    /// The price the pool was created at (or already had), as sqrtPriceX96 of the coin per HYPE.
     uint160 public immutable startSqrtPriceX96;
     bool public immutable createdPool;
 
@@ -39,11 +39,11 @@ contract LiquidVaultLaunch {
         IPoolManager poolManager;
         address whype;
         address liquid;
-        bytes32 ascendPoolId; // Ascend's $liquid / WHYPE pool, the price reference
+        bytes32 ascendPoolId; // Ascend's the coin / WHYPE pool, the price reference
         address feeRecipient;
         address owner;
         address keeper;
-        uint256 depositCap; // in $liquid, measured on the vault's whole value
+        uint256 depositCap; // in the coin, measured on the vault's whole value
     }
 
     constructor(Config memory c) {
@@ -51,7 +51,7 @@ contract LiquidVaultLaunch {
         (uint160 ascend,,,) = c.poolManager.getSlot0(PoolId.wrap(c.ascendPoolId));
         if (ascend == 0) revert NoMarket();
         // Ascend's pool holds the two tokens in address order. The new pool holds native HYPE
-        // (the zero address) first, so it quotes $liquid per HYPE.
+        // (the zero address) first, so it quotes the coin per HYPE.
         uint160 start = c.liquid < c.whype ? uint160((uint256(1) << 192) / ascend) : ascend;
 
         PoolKey memory key =

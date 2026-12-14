@@ -17,7 +17,7 @@ const T = cfg.tokens, AX = cfg.antx!.token, POOL = cfg.antx!.feed, Z = "0x000000
 const VAULT = V.elysium.vault, PM = V.elysium.poolManager, OWNER = D.owner, TL = D.timelock;
 const KEYT = `(${T.USDC},${AX},3000,60,${Z})`;
 const GATEWAY_ALIAS = "0xEa8c30de0Ba0C2eAeE942afcE77530e06c5F233d"; // the HyperEVM token gateway, as Elysium sees it
-const LIQUID_OP = "0x3e3514f7f93704c5e6509c1c678fee539ab39778dd9e3845fb26774693e67da6"; // the $liquid route's own timelock step
+const LIQUID_OP = "0x3e3514f7f93704c5e6509c1c678fee539ab39778dd9e3845fb26774693e67da6"; // the coin route's own timelock step
 const KEY = "0x59c6995e998f97a5a0044966f0945389dc9e86dae88c7a8412f4603b6b78690d", BOT = "0x70997970C51812dc3A010C7d01b50e0d17dc79C8";
 const TKEY = "0x5de4111afa1a4b94908f83103eb1f1706367c2e68ca870fc3fb9a804cdab365a", TRADER = "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC";
 const sh = (c: string) => execSync(`export PATH="$HOME/.foundry/bin:$PATH"; cd ${process.cwd()}/..; ${c}`, { encoding: "utf8", shell: "/bin/bash", stdio: ["ignore", "pipe", "pipe"] }).trim();
@@ -120,7 +120,7 @@ check("the oracle can now price wANTx into all three assets", path(T.KHYPE) === 
 const SWAP_SIG = "getRoute(address,address)((uint8,(address,address,uint24,int24,address),bool,address)[])";
 check("the swapper has the three routes", hops(D.swapper, SWAP_SIG, T.KHYPE) === 3 && hops(D.swapper, SWAP_SIG, T.KNTQ) === 3 && hops(D.swapper, SWAP_SIG, T.USDC) === 1);
 check("it cannot be sent twice", fails(OWNER, `${TL} ${D.execute}`));
-check("the $liquid route's own timelock step is untouched", big(cast(`call ${TL} "getTimestamp(bytes32)(uint256)" ${LIQUID_OP}`)) === liquidOp);
+check("the coin route's own timelock step is untouched", big(cast(`call ${TL} "getTimestamp(bytes32)(uint256)" ${LIQUID_OP}`)) === liquidOp);
 
 console.log("3. the vault has no deposits yet, so its pool has no liquidity: the wANTx stays where it is");
 p0 = pos();

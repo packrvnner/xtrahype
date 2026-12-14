@@ -1,6 +1,6 @@
-// Reward pools (src/staking/RewardPool.sol): deposit a staking token, earn $liquid.
+// Reward pools (src/staking/RewardPool.sol): deposit a staking token, earn the coin.
 //
-// The reserve's yield is split by shares the owner sets; the shares that go to a pool buy $liquid, which the pool
+// The reserve's yield is split by shares the owner sets; the shares that go to a pool buy the coin, which the pool
 // pays out to whoever has deposited the pool's token there, pro-rata, streamed over a week. A deposit can be taken
 // out again at any time. Settings come from deployment.json -> elysium.rewardPools; a pool's card only appears once
 // the pool exists on-chain, and says so plainly when nothing is being paid.
@@ -71,8 +71,8 @@ export async function loadPools({ cfg, e }, account) {
 export const poolOn = (S, key) => !!cfgOf(S, key) && !!S.pools?.[key]?.exists;
 
 function paying(p) {
-  if (p.running) return `${num(p.rate * 86_400n, 2)} $liquid a day, shared between everyone in the pool, until ${new Date(p.finish * 1000).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}`;
-  return p.queued > 0n && p.total === 0n ? `${num(p.queued, 2)} $liquid is waiting for the first deposit` : "Nothing is being paid right now";
+  if (p.running) return `${num(p.rate * 86_400n, 2)} the coin a day, shared between everyone in the pool, until ${new Date(p.finish * 1000).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}`;
+  return p.queued > 0n && p.total === 0n ? `${num(p.queued, 2)} the coin is waiting for the first deposit` : "Nothing is being paid right now";
 }
 
 /** The card for one pool, or nothing while the pool does not exist. */
@@ -80,21 +80,21 @@ export function card(S, key) {
   if (!poolOn(S, key)) return "";
   const c = cfgOf(S, key), p = S.pools[key], u = p.user, s = uiOf(key), sym = esc(c.symbol), dep = s.tab === "deposit";
   const row = (k, v) => `<div class="kv"><span>${k}</span><b class="r">${v}</b></div>`;
-  const head = `<div class="label">Boost · paid in $liquid</div>
-    <p class="note" style="margin:8px 0 12px">Deposit your ${sym} here and it earns $liquid as well. The $liquid comes from the reserve's yield, in a share the owner sets and can change at any time, including to zero. Take your ${sym} out whenever you like.</p>`;
+  const head = `<div class="label">Boost · paid in the coin</div>
+    <p class="note" style="margin:8px 0 12px">Deposit your ${sym} here and it earns the coin as well. The coin comes from the reserve's yield, in a share the owner sets and can change at any time, including to zero. Take your ${sym} out whenever you like.</p>`;
   const facts = row("In the pool", `${num(p.total)} ${sym}`) + row("Being paid", esc(paying(p)));
   if (!p.tokenExists) {
     return `<section class="card" style="margin-bottom:44px" data-pool="${esc(key)}">${head}${facts}
       <div class="msg" style="margin-top:12px">${sym} does not exist on Elysium yet. This pool opens for deposits once it does.</div></section>`;
   }
-  const mine = u ? row("Your deposit", `${num(u.deposited, 6)} ${sym}`) + row("You have earned", `${num(u.earned, 4)} $liquid`) : "";
+  const mine = u ? row("Your deposit", `${num(u.deposited, 6)} ${sym}`) + row("You have earned", `${num(u.earned, 4)} the coin`) : "";
   const bal = !u ? "" : dep ? `In your wallet: ${num(u.wallet, 6)} ${sym}` : `Deposited: ${num(u.deposited, 6)} ${sym}`;
   const label = !wallet.account ? "Connect wallet" : s.busy ? "Confirm in your wallet…" : dep ? "Deposit" : "Take out";
   const msg = s.msg?.kind === "ok" ? `<div class="msg ok">${s.msg.html}</div>` : s.msg?.kind === "err" ? `<div class="msg err">${esc(s.msg.text)}</div>` : "";
   return `<section class="card" style="margin-bottom:44px" data-pool="${esc(key)}">${head}
     <div class="two" style="gap:18px;align-items:start">
       <div>${facts}${mine}
-        ${u && u.earned > 0n ? `<button class="btn chrome" data-pclaim="${esc(key)}" type="button" ${s.busy ? "disabled" : ""} style="margin-top:12px">Claim ${num(u.earned, 4)} $liquid</button>` : ""}</div>
+        ${u && u.earned > 0n ? `<button class="btn chrome" data-pclaim="${esc(key)}" type="button" ${s.busy ? "disabled" : ""} style="margin-top:12px">Claim ${num(u.earned, 4)} the coin</button>` : ""}</div>
       <div>
         <div class="seggroup" role="group" aria-label="Deposit or take out" style="margin-bottom:12px">
           <button type="button" data-ptab="${esc(key)}:deposit" class="${dep ? "active" : ""}">Deposit</button>
@@ -156,6 +156,6 @@ export function mount(S, api, key) {
   }));
   root.querySelector(`[data-pclaim="${key}"]`)?.addEventListener("click", () => run(async (u) => {
     const hash = await wallet.send(c.pool, P.claim, S.conn.e, 0n, GAS_PAD);
-    return `${esc(`Claimed ${num(u?.earned ?? 0n, 4)} $liquid.`)} ${link(hash)}`;
+    return `${esc(`Claimed ${num(u?.earned ?? 0n, 4)} the coin.`)} ${link(hash)}`;
   }));
 }

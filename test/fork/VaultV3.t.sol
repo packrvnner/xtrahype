@@ -19,7 +19,7 @@ interface IWrapped4 {
     function deposit() external payable;
 }
 
-/// @notice The $liquid vaults that swap in Ascend's pool (LiquidityVaultV3) and the self-balancing
+/// @notice The coin vaults that swap in Ascend's pool (LiquidityVaultV3) and the self-balancing
 /// HYPE-KNTQ vault (LiquidityVaultV2), on a copy of Elysium mainnet with the real pools.
 ///
 ///   ELYSIUM_FORK=true forge test --match-contract VaultV3Fork -vv
@@ -78,9 +78,9 @@ contract VaultV3ForkTest is Test {
         (uint256 t0, uint256 t1) = v.balances();
         (, int24 ownAfter) = v.price();
         (, int24 ascendAfter,,) = PM.getSlot0(PoolId.wrap(0xe522ea941342149346fa6641ad358ac49d8bf10abec2bba9106ac6bcc42b210c));
-        console2.log("vault now HYPE (1e-4):", t0 / 1e14, "$liquid:", t1 / 1e18);
+        console2.log("vault now HYPE (1e-4):", t0 / 1e14, "the coin:", t1 / 1e18);
         console2.log("Ascend tick moved by:", uint256(int256(ascendAfter > ascendBefore ? ascendAfter - ascendBefore : ascendBefore - ascendAfter)));
-        assertGt(t1, 500_000e18, "bought about half its value in $liquid, in Ascend's pool");
+        assertGt(t1, 500_000e18, "bought about half its value in the coin, in Ascend's pool");
         assertEq(ownAfter, ownBefore, "its own pool's price untouched");
         (int24 lo, int24 hi, uint128 l) = v.main();
         assertTrue(l > 0 && ownAfter >= lo && ownAfter < hi, "main range funded at the price");
@@ -93,8 +93,8 @@ contract VaultV3ForkTest is Test {
         IERC20(LIQUID).approve(address(v), type(uint256).max);
         v.deposit(1, 0, 4_000_000e18, address(this));
         (uint256 t0, uint256 t1) = v.balances();
-        console2.log("vault now HYPE (1e-4):", t0 / 1e14, "$liquid:", t1 / 1e18);
-        assertGt(t0, 0.05 ether, "sold about half its $liquid for HYPE");
+        console2.log("vault now HYPE (1e-4):", t0 / 1e14, "the coin:", t1 / 1e18);
+        assertGt(t0, 0.05 ether, "sold about half its the coin for HYPE");
         (int24 lo, int24 hi, uint128 l) = v.main();
         (, int24 tick) = v.price();
         assertTrue(l > 0 && tick >= lo && tick < hi);
@@ -103,17 +103,17 @@ contract VaultV3ForkTest is Test {
     function test_V3_KeeperRebalanceSwapsASurplus() public {
         LiquidityVaultV3 v = _liquidVault(20_000, 200, 30);
         v.deposit{value: 0.1 ether}(1, 0.1 ether, 0, address(this));
-        // someone sends the vault a pile of $liquid: now it is mostly one token
+        // someone sends the vault a pile of the coin: now it is mostly one token
         IERC20(LIQUID).transfer(address(v), 3_000_000e18);
         (uint256 b0, uint256 b1) = v.balances();
-        console2.log("before: HYPE (1e-4):", b0 / 1e14, "$liquid:", b1 / 1e18);
+        console2.log("before: HYPE (1e-4):", b0 / 1e14, "the coin:", b1 / 1e18);
         (, int24 tick) = v.price();
         vm.warp(block.timestamp + 16 minutes);
         vm.prank(keeper);
         v.rebalance(tick, 20);
         (uint256 a0, uint256 a1) = v.balances();
-        console2.log("after:  HYPE (1e-4):", a0 / 1e14, "$liquid:", a1 / 1e18);
-        assertGt(a0, b0 * 13 / 10, "it sold surplus $liquid for HYPE in Ascend's pool");
+        console2.log("after:  HYPE (1e-4):", a0 / 1e14, "the coin:", a1 / 1e18);
+        assertGt(a0, b0 * 13 / 10, "it sold surplus the coin for HYPE in Ascend's pool");
         (,, uint128 altL) = v.alt();
         (,, uint128 mainL) = v.main();
         assertGt(mainL, altL, "most of it is in the main range");
@@ -210,9 +210,9 @@ contract VaultV3ForkTest is Test {
         v.harvest();
         uint256 w = IERC20(WHYPE).balanceOf(address(split));
         uint256 l = IERC20(LIQUID).balanceOf(address(split));
-        console2.log("fee cut at the splitter, WHYPE (1e-8):", w / 1e10, "$liquid:", l / 1e18);
+        console2.log("fee cut at the splitter, WHYPE (1e-8):", w / 1e10, "the coin:", l / 1e18);
         assertGt(w, 0, "fee cut in HYPE reached the splitter");
-        assertGt(l, 0, "fee cut in $liquid reached the splitter");
+        assertGt(l, 0, "fee cut in the coin reached the splitter");
 
         _checkSplit(split, WHYPE, w);
         _checkSplit(split, LIQUID, l);

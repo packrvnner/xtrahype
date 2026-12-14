@@ -1,7 +1,7 @@
 // Read-only: prints the tx hash of a real confirmed-but-unclaimed Elysium -> HyperEVM withdrawal.
 import { providers } from "ethers";
 import { confirmedSendCount, withdrawalsInTx, withdrawalState, L2_TO_L1_TOPIC } from "../src/outbox.js";
-const H = { "user-agent": "liquid-reserve-keeper/0.1" };
+const H = { "user-agent": "xtrahype-keeper/0.1" };
 const elysium = new providers.StaticJsonRpcProvider({ url: "https://rpc.elysium.kinetiq.xyz", headers: H }, 99901);
 const hyperevm = new providers.StaticJsonRpcProvider({ url: "https://rpc.hyperliquid.xyz/evm", headers: H }, 999);
 const { sendCount } = await confirmedSendCount(hyperevm, elysium);

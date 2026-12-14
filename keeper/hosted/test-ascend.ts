@@ -13,7 +13,7 @@ const env: Record<string, string> = { KEEPER_PRIVATE_KEY: throwaway.privateKey, 
 const zero = Object.fromEntries(Object.entries(ASCEND_CONFIG.quotes).map(([k, v]) => [k, { ...v, minSettle: "0.000001", minClaim: "0.000001" }]));
 const run = (cfg: AscendConfig, state: any = null) => runAscend({ ethers: { Wallet, utils }, fetch, env: (k) => env[k] }, state, cfg);
 
-console.log("1. our own fee contract: the $liquid coin (launched 15 November 2026)");
+console.log("1. our own fee contract: the coin coin (launched 15 November 2026)");
 let o = await run(ASCEND_CONFIG);
 show(o.report);
 check("finds our own coin, or reports that none has been launched", (o.report.status === "no-coin" ? o.state.seats.length === 0 : o.state.seats.length >= 1) && (o.state.scanBlock ?? 0) > ASCEND_CONFIG.scanFromBlock);

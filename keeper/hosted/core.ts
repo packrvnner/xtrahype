@@ -1,4 +1,4 @@
-// Hosted vault keeper: one pass over the Liquid Reserve vaults on Elysium.
+// Hosted vault keeper: one pass over the Xtrahype vaults on Elysium.
 //
 // It does two things, and nothing else:
 //   - harvest(): collect and compound trading fees (anyone may call this). It
@@ -94,7 +94,7 @@ export const CONFIG: Config = {
   stateView: "0x27eD73aE0652fdCf71d6793412A7525f32bE9dfE",
   hyperliquid: "https://api.hyperliquid.xyz/info",
   // Only the vaults in use. Replaced vaults (emptied 2026-11-20, nothing left but their locked dead shares) and the
-  // 0.5% $liquid vault that was closed unused are not looked after.
+  // 0.5% the coin vault that was closed unused are not looked after.
   vaults: [
     {
       name: "HYPE-USDC",
@@ -115,7 +115,7 @@ export const CONFIG: Config = {
       swaps: true,
     },
     {
-      name: "HYPE-$liquid",
+      name: "HYPE-the coin",
       address: "0xF49AAD222D3b9937371701e411c97018285E6691", // LiquidityVaultV3: swaps in Ascend's pool
       pool: "0x688b3a50572b1f0f738f15586acadfd9c3954379f0d6e49d5093d8d4f5382bc9",
       dec0: 18,
@@ -251,7 +251,7 @@ export async function runKeeper(deps: Deps, cfg: Config = CONFIG): Promise<Repor
     lastCall = Date.now();
     const res = await deps.fetch(rpcUrl, {
       method: "POST",
-      headers: { "content-type": "application/json", "user-agent": "liquid-reserve-keeper/1" },
+      headers: { "content-type": "application/json", "user-agent": "xtrahype-keeper/1" },
       body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
     });
     const j: any = await res.json();

@@ -16,7 +16,7 @@ let failed = 0;
 const check = (name: string, ok: boolean, extra = "") => { console.log(`${ok ? "ok  " : "FAIL"} ${name} ${extra}`); if (!ok) failed++; };
 const ASCEND = "0xe522ea941342149346fa6641ad358ac49d8bf10abec2bba9106ac6bcc42b210c";
 
-// 1. $liquid's Ascend pool since just before launch: the launch spike must be kept
+// 1. the coin's Ascend pool since just before launch: the launch spike must be kept
 let r = await (await handler(new Request(`http://x/?pool=${ASCEND}&from=6870000&to=6890000`))).json();
 console.log(r);
 const a = captured.filter((x) => x.pool === ASCEND).sort((x, y) => x.ts.localeCompare(y.ts));

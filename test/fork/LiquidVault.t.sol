@@ -17,7 +17,7 @@ interface IWrappedHype2 {
     function deposit() external payable;
 }
 
-/// @notice The HYPE / $liquid vault on a copy of Elysium mainnet, with the real coin.
+/// @notice The HYPE / the coin vault on a copy of Elysium mainnet, with the real coin.
 ///
 ///   ELYSIUM_FORK=true forge test --match-contract LiquidVaultFork -vv
 contract LiquidVaultForkTest is Test {
@@ -44,7 +44,7 @@ contract LiquidVaultForkTest is Test {
         // The vault is live on mainnet since 2026-11-16: the tests run against that deployment.
         launch = LiquidVaultLaunch(0xDe414f53f762cDAc89276dBD1151f810DA9C79C2);
         v = launch.vault();
-        // the owner's real $liquid, moved to this test contract
+        // the owner's real the coin, moved to this test contract
         vm.prank(OWNER);
         IERC20(LIQUID).transfer(address(this), 6_000_000e18);
 
@@ -59,7 +59,7 @@ contract LiquidVaultForkTest is Test {
 
     receive() external payable {}
 
-    /// $liquid per HYPE, 1e18-scaled, from a sqrtPriceX96 where HYPE is currency0.
+    /// the coin per HYPE, 1e18-scaled, from a sqrtPriceX96 where HYPE is currency0.
     function _liquidPerHype(uint160 sqrtP) internal pure returns (uint256) {
         return (uint256(sqrtP) * 1e9 >> 96) ** 2;
     }
@@ -67,10 +67,10 @@ contract LiquidVaultForkTest is Test {
     function test_LiquidVault_LaunchedAtAscendsPrice() public view {
         (uint160 ascend,,,) = PM.getSlot0(PoolId.wrap(ASCEND_POOL));
         (uint160 mine,,, uint24 lpFee) = PM.getSlot0(launch.poolId());
-        // Ascend quotes HYPE per $liquid; the vault's pool quotes $liquid per HYPE.
+        // Ascend quotes HYPE per the coin; the vault's pool quotes the coin per HYPE.
         uint256 ascendLiquidPerHype = 1e36 / ((uint256(ascend) * 1e9 >> 96) ** 2);
-        console2.log("Ascend pool, $liquid per HYPE:", ascendLiquidPerHype / 1e18);
-        console2.log("vault pool,  $liquid per HYPE:", _liquidPerHype(mine) / 1e18);
+        console2.log("Ascend pool, the coin per HYPE:", ascendLiquidPerHype / 1e18);
+        console2.log("vault pool,  the coin per HYPE:", _liquidPerHype(mine) / 1e18);
         assertApproxEqRel(_liquidPerHype(launch.startSqrtPriceX96()), _liquidPerHype(mine), 0.5e18, "opened near today's price");
         assertApproxEqRel(_liquidPerHype(mine), ascendLiquidPerHype, 0.1e18, "within the two pools' fee band of Ascend's price");
         assertTrue(launch.createdPool());
@@ -87,13 +87,13 @@ contract LiquidVaultForkTest is Test {
         (uint160 p,) = v.price();
         uint256 liq = 4_000_000e18;
         uint256 hype = liq * 1e18 / _liquidPerHype(p); // the same value of HYPE
-        console2.log("first deposit: HYPE (1e-4):", hype / 1e14, "and $liquid:", liq / 1e18);
+        console2.log("first deposit: HYPE (1e-4):", hype / 1e14, "and the coin:", liq / 1e18);
         vm.deal(address(this), 5 ether);
         IERC20(LIQUID).approve(address(v), type(uint256).max);
         v.deposit{value: hype}(1, 0, liq, address(this));
         uint256 shares = v.balanceOf(address(this));
         (uint256 a0, uint256 a1) = v.positionAmounts();
-        console2.log("in the pool: HYPE (1e-4):", a0 / 1e14, "$liquid:", a1 / 1e18);
+        console2.log("in the pool: HYPE (1e-4):", a0 / 1e14, "the coin:", a1 / 1e18);
         assertGt(shares, 0);
         assertGt(a0, 0);
         assertGt(a1, 0);
@@ -107,7 +107,7 @@ contract LiquidVaultForkTest is Test {
             swapper.swap(LIQUID, WHYPE, got, 0, address(this));
         }
         (uint256 f0, uint256 f1) = v.pendingFees();
-        console2.log("fees waiting: HYPE (1e-6):", f0 / 1e12, "$liquid:", f1 / 1e18);
+        console2.log("fees waiting: HYPE (1e-6):", f0 / 1e12, "the coin:", f1 / 1e18);
         assertGt(f0 + f1, 0, "fees waiting");
 
         uint256 inboxHype = IERC20(WHYPE).balanceOf(FEE_INBOX);
@@ -115,7 +115,7 @@ contract LiquidVaultForkTest is Test {
         vm.prank(makeAddr("anyone"));
         v.harvest();
         console2.log("protocol's 20%: HYPE (1e-6):", (IERC20(WHYPE).balanceOf(FEE_INBOX) - inboxHype) / 1e12);
-        console2.log("protocol's 20%: $liquid:", (IERC20(LIQUID).balanceOf(FEE_INBOX) - inboxLiquid) / 1e18);
+        console2.log("protocol's 20%: the coin:", (IERC20(LIQUID).balanceOf(FEE_INBOX) - inboxLiquid) / 1e18);
         assertGt(
             (IERC20(WHYPE).balanceOf(FEE_INBOX) - inboxHype) + (IERC20(LIQUID).balanceOf(FEE_INBOX) - inboxLiquid), 0
         );
@@ -128,7 +128,7 @@ contract LiquidVaultForkTest is Test {
         uint256 hypeBefore = address(this).balance;
         uint256 liquidBefore = IERC20(LIQUID).balanceOf(address(this));
         (uint256 out0, uint256 out1) = v.withdraw(shares, 0, 0, address(this), true);
-        console2.log("withdrew: HYPE (1e-4):", out0 / 1e14, "$liquid:", out1 / 1e18);
+        console2.log("withdrew: HYPE (1e-4):", out0 / 1e14, "the coin:", out1 / 1e18);
         assertEq(address(this).balance - hypeBefore, out0, "paid in plain HYPE");
         assertEq(IERC20(LIQUID).balanceOf(address(this)) - liquidBefore, out1);
         assertEq(v.balanceOf(address(this)), 0);

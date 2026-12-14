@@ -5,8 +5,8 @@ import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
 import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
 
-/// @title LiquidReserveStaking (staked $liquid)
-/// @notice Stake $liquid, earn $liquid. Rewards (the 10% holder share of reserve yield)
+/// @title CoinStaking (staked the coin)
+/// @notice Stake the coin, earn the coin. Rewards (the 10% holder share of reserve yield)
 /// are paid pro-rata to stake and streamed over 7-day periods.
 ///
 /// Why streamed and queued:
@@ -16,15 +16,15 @@ import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol
 ///   stretch or reset an active period by sending dust.
 /// - Rewards that would stream while nobody is staked go back to the queue
 ///   instead of being stuck.
-/// @dev No owner. Anyone can add rewards. Staked $liquid and reward $liquid are tracked
+/// @dev No owner. Anyone can add rewards. Staked the coin and reward the coin are tracked
 /// separately; balanceOf(this) is never used for accounting.
-contract LiquidReserveStaking is ReentrancyGuard {
+contract CoinStaking is ReentrancyGuard {
     using SafeERC20 for IERC20;
 
     uint256 public constant DURATION = 7 days;
     uint256 private constant ONE = 1e18;
 
-    IERC20 public immutable liquidReserve;
+    IERC20 public immutable coin;
 
     uint256 public totalStaked;
     mapping(address account => uint256) public balanceOf;
@@ -48,9 +48,9 @@ contract LiquidReserveStaking is ReentrancyGuard {
     error ZeroAmount();
     error InsufficientStake();
 
-    constructor(IERC20 liquidReserve_) {
-        if (address(liquidReserve_) == address(0)) revert ZeroAddress();
-        liquidReserve = liquidReserve_;
+    constructor(IERC20 coin_) {
+        if (address(coin_) == address(0)) revert ZeroAddress();
+        coin = coin_;
     }
 
     // ---------------------------------------------------------------------
@@ -77,9 +77,9 @@ contract LiquidReserveStaking is ReentrancyGuard {
     function stake(uint256 amount) external nonReentrant {
         if (amount == 0) revert ZeroAmount();
         _update(msg.sender);
-        uint256 before = liquidReserve.balanceOf(address(this));
-        liquidReserve.safeTransferFrom(msg.sender, address(this), amount);
-        uint256 received = liquidReserve.balanceOf(address(this)) - before;
+        uint256 before = coin.balanceOf(address(this));
+        coin.safeTransferFrom(msg.sender, address(this), amount);
+        uint256 received = coin.balanceOf(address(this)) - before;
         balanceOf[msg.sender] += received;
         totalStaked += received;
         _maybeStartPeriod();
@@ -93,7 +93,7 @@ contract LiquidReserveStaking is ReentrancyGuard {
         balanceOf[msg.sender] -= amount;
         totalStaked -= amount;
         _maybeStartPeriod();
-        liquidReserve.safeTransfer(msg.sender, amount);
+        coin.safeTransfer(msg.sender, amount);
         emit Withdrawn(msg.sender, amount);
     }
 
@@ -103,7 +103,7 @@ contract LiquidReserveStaking is ReentrancyGuard {
         reward = rewards[msg.sender];
         if (reward > 0) {
             rewards[msg.sender] = 0;
-            liquidReserve.safeTransfer(msg.sender, reward);
+            coin.safeTransfer(msg.sender, reward);
             emit RewardPaid(msg.sender, reward);
         }
     }
@@ -114,14 +114,14 @@ contract LiquidReserveStaking is ReentrancyGuard {
         claim();
     }
 
-    /// @notice Adds $liquid rewards. They start streaming when the current period ends
+    /// @notice Adds the coin rewards. They start streaming when the current period ends
     /// (or now, if no period is active).
     function notifyRewardAmount(uint256 amount) external nonReentrant {
         if (amount == 0) revert ZeroAmount();
         _update(address(0));
-        uint256 before = liquidReserve.balanceOf(address(this));
-        liquidReserve.safeTransferFrom(msg.sender, address(this), amount);
-        uint256 received = liquidReserve.balanceOf(address(this)) - before;
+        uint256 before = coin.balanceOf(address(this));
+        coin.safeTransferFrom(msg.sender, address(this), amount);
+        uint256 received = coin.balanceOf(address(this)) - before;
         queuedRewards += received;
         emit RewardQueued(msg.sender, received);
         _maybeStartPeriod();

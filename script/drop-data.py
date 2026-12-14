@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
-"""Builds the data for site/tools/drop.html: the $liquid drop.
+"""Builds the data for site/tools/drop.html: the coin drop.
 
 The reserve's allocator sets a fifth of every fee aside as USDC in a waiting contract (liquidWait) whose
 destination can be set once, for good, by the 48-hour timelock. `src/DropFeeder.sol` becomes that destination:
-half of the USDC buys kHYPE for the reserve, half buys $liquid for the drop (the bot's wallet) until the drop
+half of the USDC buys kHYPE for the reserve, half buys the coin for the drop (the bot's wallet) until the drop
 holds 5% of the unburned supply, and after that for Ascend's burn address.
 
 Three steps on the page:
   1  create the feeder (any wallet; the standard CREATE2 factory, so its address is known beforehand)
   2  timelock: start the 48 hours (owner wallet)
-       oracle.setRoute(USDC -> $liquid)      how the expected $liquid is priced: HYPE/USDC, then Ascend's pool (2% fee)
-       swapper.setRoute(USDC -> $liquid)     where the swap goes
+       oracle.setRoute(USDC -> the coin)      how the expected the coin is priced: HYPE/USDC, then Ascend's pool (2% fee)
+       swapper.setRoute(USDC -> the coin)     where the swap goes
        liquidWait.setTarget(feeder)          PERMANENT
   3  timelock: finish (owner wallet, 48 hours later)
-Step 3 also needs the $liquid route's own timelock step to be done first (it adds the price feed for Ascend's
+Step 3 also needs the coin route's own timelock step to be done first (it adds the price feed for Ascend's
 pool); the batch names it as its predecessor, so the timelock refuses the wrong order.
 
   python3 script/drop-data.py                      real network data
@@ -84,12 +84,12 @@ feeder = sh("cast", "to-check-sum-address", "0x" + sh("cast", "keccak", "0xff" +
 create = salt + init[2:]
 assert same(target, Z) or same(target, feeder), f"the waiting contract already points somewhere else: {target}"
 
-# ---- the timelock batch. USDC -> HYPE in the HYPE/USDC pool (USDC is its second token), then HYPE -> $liquid in
-# Ascend's pool ($liquid is its first token, so paying HYPE in is zeroForOne = false).
+# ---- the timelock batch. USDC -> HYPE in the HYPE/USDC pool (USDC is its second token), then HYPE -> the coin in
+# Ascend's pool (the coin is its first token, so paying HYPE in is zeroForOne = false).
 HOPS = "(uint8,(address,address,uint24,int24,address),bool,address)[]"
 calls = [
-    (ORACLE, sh("cast", "calldata", "setRoute(address,address,bytes32[],uint24[])", USDC, LIQUID, f"[{HYPE_USDC[1]},{ASCEND[1]}]", f"[3000,{ASCEND_FEE_PIPS}]"), "price route: USDC -> $liquid"),
-    (SWAPPER, sh("cast", "calldata", f"setRoute(address,address,{HOPS})", USDC, LIQUID, f"[(0,{HYPE_USDC[0]},false,{Z}),(0,{ASCEND[0]},false,{Z})]"), "swap route: USDC -> $liquid"),
+    (ORACLE, sh("cast", "calldata", "setRoute(address,address,bytes32[],uint24[])", USDC, LIQUID, f"[{HYPE_USDC[1]},{ASCEND[1]}]", f"[3000,{ASCEND_FEE_PIPS}]"), "price route: USDC -> the coin"),
+    (SWAPPER, sh("cast", "calldata", f"setRoute(address,address,{HOPS})", USDC, LIQUID, f"[(0,{HYPE_USDC[0]},false,{Z}),(0,{ASCEND[0]},false,{Z})]"), "swap route: USDC -> the coin"),
     (LIQUID_WAIT, sh("cast", "calldata", "setTarget(address)", feeder), "the set-aside share goes to the feeder, for good"),
 ]
 targets = "[" + ",".join(c[0] for c in calls) + "]"

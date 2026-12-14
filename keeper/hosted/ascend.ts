@@ -1,6 +1,6 @@
-// Liquid Reserve: the bot's Ascend job.
+// Xtrahype: the bot's Ascend job.
 //
-// The $liquid coin's creator fees are paid by Ascend to a "seat" contract whose
+// The coin coin's creator fees are paid by Ascend to a "seat" contract whose
 // recipient is the reserve's fee contract. That contract cannot call anything
 // itself, and Ascend does not claim for recipients, so this job does it:
 //
@@ -51,7 +51,7 @@ export const ASCEND_CONFIG: AscendConfig = {
   seatFactory: "0xBDB8d64452191041C4dAA3AD0f64bE4380FEA0b1",
   launchpad: "0xe0dEF4221b9840a610D4e7d55812a79A6431a8eC",
   payee: "0x2AfD3850794b84205667CE2826b09FA5bf1c3a5c",
-  scanFromBlock: 6_872_000, // 15 November 2026, before $liquid launched
+  scanFromBlock: 6_872_000, // 15 November 2026, before the coin launched
   logChunk: 500_000,
   maxChunksPerRun: 6,
   quotes: {
@@ -128,7 +128,7 @@ export async function runAscend(deps: Deps, stateIn: AscendState | null, cfg: As
     lastCall = Date.now();
     const res = await deps.fetch(rpcUrl, {
       method: "POST",
-      headers: { "content-type": "application/json", "user-agent": "liquid-reserve-keeper/1" },
+      headers: { "content-type": "application/json", "user-agent": "xtrahype-keeper/1" },
       body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
     });
     const j: any = await res.json();

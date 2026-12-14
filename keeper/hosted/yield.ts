@@ -1,4 +1,4 @@
-// Liquid Reserve: the bot's yield job (runs inside "reserve-keeper", after the reserve and drop jobs).
+// Xtrahype: the bot's yield job (runs inside "reserve-keeper", after the reserve and drop jobs).
 //
 // The locked reserve lets only its yield out. share.ts already takes it as far as YieldRest (a fifth goes to the
 // creator on the way). Once the owner has pointed YieldRest at the YieldDirector (a one-time, permanent timelock
@@ -6,10 +6,10 @@
 //
 //   YieldRest -> director
 //     compound       kHYPE, locked in the reserve again (no purchase)
-//     everything else buys $liquid: for the drop (or the burn, once the drop is full) and for the reward pools
+//     everything else buys the coin: for the drop (or the burn, once the drop is full) and for the reward pools
 //
-// The director buys at no worse than the reserve's 30-minute average price less 1%, so when any share buys $liquid
-// the two feeds on that road (kHYPE/HYPE and Ascend's $liquid pool) need 30 minutes of recent readings that agree
+// The director buys at no worse than the reserve's 30-minute average price less 1%, so when any share buys the coin
+// the two feeds on that road (kHYPE/HYPE and Ascend's the coin pool) need 30 minutes of recent readings that agree
 // with their pools. Neither has an outside market to compare with. If everything compounds, no price is needed.
 // Nothing is sent until the yield waiting is worth the network fees.
 //
@@ -37,7 +37,7 @@ export interface YieldConfig {
   /** The drop feeder: a share for the drop cannot be paid out before it exists. */
   feeder: string;
   oracle: string;
-  /** The price feeds on the road from kHYPE to $liquid, by pool id; hypeUsdc only puts a dollar figure on the yield. */
+  /** The price feeds on the road from kHYPE to the coin, by pool id; hypeUsdc only puts a dollar figure on the yield. */
   feeds: { khypeWhype: string; ascend: string; hypeUsdc: string };
   /** Take a price reading when the last one is older than this. */
   pokeEverySec: number;
@@ -147,7 +147,7 @@ export async function runYield(deps: Deps, cfg: YieldConfig = YIELD_CONFIG): Pro
     lastCall = Date.now();
     const res = await deps.fetch(rpcUrl, {
       method: "POST",
-      headers: { "content-type": "application/json", "user-agent": "liquid-reserve-keeper/1" },
+      headers: { "content-type": "application/json", "user-agent": "xtrahype-keeper/1" },
       body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
     });
     const j: any = await res.json();
@@ -195,7 +195,7 @@ export async function runYield(deps: Deps, cfg: YieldConfig = YIELD_CONFIG): Pro
   }
 
   // ---- everything, in one request
-  const FEEDS = [cfg.feeds.khypeWhype, cfg.feeds.ascend], NAMES = ["kHYPE/HYPE", "$liquid"];
+  const FEEDS = [cfg.feeds.khypeWhype, cfg.feeds.ascend], NAMES = ["kHYPE/HYPE", "the coin"];
   const latest = await rpc("eth_getBlockByNumber", ["latest", false]);
   const now = Number(latest.timestamp);
   const calls: Call[] = [
@@ -239,7 +239,7 @@ export async function runYield(deps: Deps, cfg: YieldConfig = YIELD_CONFIG): Pro
   if (gasPriceWei > cfg.maxGasPriceGwei * 1e9) { report.status = "idle"; report.reason = `there is work to do but the network fee is unusually high (${(gasPriceWei / 1e9).toFixed(1)} gwei)`; return report; }
   if (!wallet) { report.status = "idle"; report.reason = `$${waitingUsd.toFixed(2)} of yield is ready; no keeper wallet is configured`; return report; }
 
-  // Which shares buy $liquid? Destination 0 compounds; kind 1 is the drop.
+  // Which shares buy the coin? Destination 0 compounds; kind 1 is the drop.
   const buys = !passing && dests.some((d, i) => i > 0 && d.bps > 0);
   const dropShare = dests.filter((d) => d.kind === 1).reduce((a, d) => a + d.bps, 0);
   if (!passing && dropShare > 0 && !res[6]) {

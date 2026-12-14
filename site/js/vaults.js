@@ -276,10 +276,10 @@ function quoteDeposit(v, a0, a1) {
 
 // ---------------------------------------------------------------- pieces
 
-const MARKS = { HYPE: "HY", USDC: "US", KNTQ: "KN", kHYPE: "kH", "$liquid": "LQ", wANTx: "AN", wNVDAx: "NV" };
+const MARKS = { HYPE: "HY", USDC: "US", KNTQ: "KN", kHYPE: "kH", "the coin": "LQ", wANTx: "AN", wNVDAx: "NV" };
 // Token images live in site/tokens/ (the site only loads images from itself). A token without one,
 // or whose image fails to load, shows its letters instead.
-const TOKEN_IMG = { HYPE: "tokens/hype.svg", USDC: "tokens/usdc.svg", KNTQ: "tokens/kntq.svg", "$liquid": "tokens/liquid.svg", wANTx: "tokens/antx.png", wNVDAx: "tokens/nvdax.png" }; // antx.png, nvdax.png: the issuer's own ANTx and NVDAx logos (xstocks-metadata.backed.fi)
+const TOKEN_IMG = { HYPE: "tokens/hype.svg", USDC: "tokens/usdc.svg", KNTQ: "tokens/kntq.svg", "the coin": "tokens/liquid.svg", wANTx: "tokens/antx.png", wNVDAx: "tokens/nvdax.png" }; // antx.png, nvdax.png: the issuer's own ANTx and NVDAx logos (xstocks-metadata.backed.fi)
 const coin = (s, sm) => `<span class="coin${sm ? " sm" : ""}" title="${esc(s)}">${esc(MARKS[s] ?? s.replace("$", "").slice(0, 2).toUpperCase())}${TOKEN_IMG[s] ? `<img src="${TOKEN_IMG[s]}" alt="" />` : ""}</span>`;
 // No inline handlers (the site's security policy forbids them): watch image loads and failures from the document.
 document.addEventListener("load", (ev) => { if (ev.target?.matches?.(".coin img")) ev.target.parentElement.classList.add("has-img"); }, true);
@@ -667,7 +667,7 @@ export function detailView(S, id) {
   if (!v.live) {
     return `<section>${head}
       <div class="card chrome pad-lg"><div class="label">Not live yet</div>
-        <h3 style="font-size:22px;letter-spacing:-0.02em;margin-top:10px">${v.address ? "This vault's contract has not been deployed yet." : "This vault opens when $liquid launches."}</h3>
+        <h3 style="font-size:22px;letter-spacing:-0.02em;margin-top:10px">${v.address ? "This vault's contract has not been deployed yet." : "This vault opens when the coin launches."}</h3>
         <p class="muted" style="max-width:620px">${esc(v.note ?? "When it is, this page switches on by itself: deposit both tokens, the vault keeps them in a Uniswap v4 range around the price, and trading fees are compounded back in.")}</p>
         <div class="tiles three" style="margin-top:18px">${tile("Pool price", isFinite(d.poolPrice) ? p1(d, d.poolPrice) : "—", `${esc(d.token1)} per ${esc(d.token0)}`)}${tile("Pool fee", esc(v.feeTier), "paid by traders")}${tile("Performance fee", "20%", "of fees earned")}</div>
       </div></section>`;

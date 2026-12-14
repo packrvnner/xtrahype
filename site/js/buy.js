@@ -1,4 +1,4 @@
-// Buy $liquid here.
+// Buy the coin here.
 //
 // Asks every pool what a buy of the entered size would get: Ascend's own pool and the vault pools listed in
 // deployment.json (elysium.swap.pools; one since 20 November 2026, the 2% pool; two before that). If the
@@ -54,7 +54,7 @@ export function buyData(legs, token, minOut, deadline) {
 }
 
 // ---------------------------------------------------------------- quoting
-const vaultKey = (cfg, p) => ({ currency0: ZERO, currency1: cfg.tokens["$liquid"].address, fee: p.fee, tickSpacing: p.tickSpacing, hooks: ZERO });
+const vaultKey = (cfg, p) => ({ currency0: ZERO, currency1: cfg.tokens["the coin"].address, fee: p.fee, tickSpacing: p.tickSpacing, hooks: ZERO });
 
 /**
  * What a buy of `amountIn` (wei of HYPE) gets: through the vault pools (split greedily, piece by piece, to
@@ -65,7 +65,7 @@ export async function quoteBuy({ cfg, e }, amountIn) {
   if (piece === 0n) return null;
   const calls = [];
   for (const p of sw.pools) for (let k = 1; k <= STEPS; k++) calls.push({ to: sw.quoter, data: quoteData(vaultKey(cfg, p), true, piece * BigInt(k)) });
-  calls.push({ to: sw.quoter, data: quoteData(sw.ascend, !sw.ascend.liquidIs0, amountIn) }); // HYPE in, $liquid out
+  calls.push({ to: sw.quoter, data: quoteData(sw.ascend, !sw.ascend.liquidIs0, amountIn) }); // HYPE in, the coin out
   const res = await e.multicall(calls);
   const out = (i) => (res[i] && res[i].length >= 66 ? toUint(words(res[i])[0]) : null);
   // q[p][k]: tokens out of k pieces in pool p (q[p][0] = 0); null where the pool cannot fill that much
@@ -114,15 +114,15 @@ function body(S) {
   if (hereWins) {
     const route = q.legs.length === 1 ? `through the vault's ${esc(q.legs[0].name)}` : `split: ${q.legs.map((l) => `${hype(l.amountIn)} HYPE in the ${esc(l.name)}`).join(", ")}`;
     const min = (q.here * (10_000n - SLIPPAGE_BPS)) / 10_000n;
-    return `${err}<div class="kv"><span>You get about</span><b class="r">${tokens(q.here)} $liquid</b></div>
+    return `${err}<div class="kv"><span>You get about</span><b class="r">${tokens(q.here)} the coin</b></div>
       <div class="kv"><span>Compared with Ascend's pool</span><b class="r">${q.ascend ? `${pctMore(q.here, q.ascend)} more` : "Ascend's pool gave no quote"}</b></div>
       <div class="kv"><span>Route</span><b class="r">${route}</b></div>
-      <div class="kv"><span>At least</span><b class="r">${tokens(min)} $liquid, or the buy is cancelled</b></div>
+      <div class="kv"><span>At least</span><b class="r">${tokens(min)} the coin, or the buy is cancelled</b></div>
       <button class="btn primary" id="buy-go" type="button" ${ui.busy ? "disabled" : ""} style="margin-top:14px;width:100%">${ui.busy ? "Confirm in your wallet…" : wallet.account ? `Buy with ${hype(q.amountIn)} HYPE${worth}` : "Connect wallet to buy"}</button>`;
   }
   const url = ascendUrl(S.cfg);
-  return `${err}<div class="kv"><span>Through ${ours(S)}</span><b class="r">${q.here !== null ? `${tokens(q.here)} $liquid` : "not enough liquidity for this size"}</b></div>
-    <div class="kv"><span>Through Ascend's pool</span><b class="r">${q.ascend ? `${tokens(q.ascend)} $liquid${q.here ? ` · ${pctMore(q.ascend, q.here)} more` : ""}` : "no quote"}</b></div>
+  return `${err}<div class="kv"><span>Through ${ours(S)}</span><b class="r">${q.here !== null ? `${tokens(q.here)} the coin` : "not enough liquidity for this size"}</b></div>
+    <div class="kv"><span>Through Ascend's pool</span><b class="r">${q.ascend ? `${tokens(q.ascend)} the coin${q.here ? ` · ${pctMore(q.ascend, q.here)} more` : ""}` : "no quote"}</b></div>
     <p class="note">For this size Ascend's pool gives more, so nothing is sent from here. ${cap(ours(S))} ${S.cfg.elysium.swap.pools.length > 1 ? "are" : "is"} small: smaller buys usually get more here.</p>
     ${url ? `<a class="btn chrome" href="${esc(url)}" target="_blank" rel="noopener" style="margin-top:12px;width:100%;justify-content:center">Buy on Ascend</a>` : ""}`;
 }
@@ -131,8 +131,8 @@ export function buyCard(S) {
   if (!on(S)) return "";
   const bal = wallet.account && ui.bal !== null ? `Balance ${hype(ui.bal)} HYPE` : "";
   return `<section id="buybox"><div class="card chrome" style="max-width:560px">
-    <div class="label">Buy $liquid here</div>
-    <p class="muted" style="margin:8px 0 14px">Checks every pool and buys through ${ours(S, "own ")} only when that gets you more $liquid than Ascend's pool. Fees paid there go to vault depositors and the reserve.</p>
+    <div class="label">Buy the coin here</div>
+    <p class="muted" style="margin:8px 0 14px">Checks every pool and buys through ${ours(S, "own ")} only when that gets you more the coin than Ascend's pool. Fees paid there go to vault depositors and the reserve.</p>
     <div class="field"><label><span>You pay</span><span id="buy-bal">${esc(bal)}</span></label>
       <div class="in"><input id="buy-amt" inputmode="decimal" placeholder="0.0" autocomplete="off" value="${esc(ui.text)}" aria-label="HYPE to spend" /><span class="sym">HYPE</span></div></div>
     <div id="buy-body">${body(S)}</div>
@@ -175,9 +175,9 @@ export function mountBuy(S, api) {
         const bal = await S.conn.e.request("eth_getBalance", [wallet.account, "latest"]).then(BigInt);
         if (bal < q.amountIn) throw new Error(`This wallet has ${hype(bal)} HYPE on Elysium, less than the ${hype(q.amountIn)} you entered (and the network fee comes on top).`);
         const min = (q.here * (10_000n - SLIPPAGE_BPS)) / 10_000n;
-        const data = buyData(q.legs, S.cfg.tokens["$liquid"].address, min, Math.floor(Date.now() / 1000) + 600);
+        const data = buyData(q.legs, S.cfg.tokens["the coin"].address, min, Math.floor(Date.now() / 1000) + 600);
         const hash = await wallet.send(S.cfg.elysium.swap.router, data, S.conn.e, q.amountIn);
-        ui.msg = { kind: "ok", html: `Bought about ${tokens(q.here)} $liquid with ${hype(q.amountIn)} HYPE. ${explorer(S.cfg, "elysium", "tx", hash, "View transaction")}` };
+        ui.msg = { kind: "ok", html: `Bought about ${tokens(q.here)} the coin with ${hype(q.amountIn)} HYPE. ${explorer(S.cfg, "elysium", "tx", hash, "View transaction")}` };
         ui.text = ""; ui.q = null; input.value = "";
         api?.refresh?.();
       } catch (e) {

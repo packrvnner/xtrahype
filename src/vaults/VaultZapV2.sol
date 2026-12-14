@@ -36,7 +36,7 @@ interface IZapVaultV2 {
 }
 
 /// @title VaultZapV2
-/// @notice Deposit into a Liquid Reserve vault with ONE token, also where the vault is the
+/// @notice Deposit into a Xtrahype vault with ONE token, also where the vault is the
 /// only liquidity in its own pool. Like the first zap it swaps part of the token for the
 /// other one in the vault's pool, deposits both and sends back what is left over, in one
 /// transaction, with no owner and nothing kept between transactions.

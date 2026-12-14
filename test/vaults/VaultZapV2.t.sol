@@ -83,7 +83,7 @@ contract VaultZapV2Test is Deployers {
                 whype: address(whype),
                 owner: address(this),
                 keeper: address(this),
-                name: "Liquid Reserve Vault",
+                name: "Xtrahype Vault",
                 symbol: "lrvTEST",
                 mainWidth: width,
                 altWidth: width,

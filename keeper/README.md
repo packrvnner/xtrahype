@@ -1,4 +1,4 @@
-# Liquid Reserve keeper
+# Xtrahype keeper
 
 Runs the flywheel on Elysium and HyperEVM. Every contract function it calls is
 public, so the keeper holds no special power over funds. Its one privileged role
@@ -14,7 +14,7 @@ human").
 | `collectFees` | Elysium | 10 min | Ascend escrow `settle` + `claim` → FeeInbox `forward` → FeeRouter `distribute` |
 | `processSwaps` | Elysium | 10 min | `allocatePartial` / `payoutPartial` / `routePartial`, one adaptively sized piece per token |
 | `sweepReserve` | Elysium | 10 min | Moves stray tokens (e.g. holder rewards) from the reserve to the waterfall |
-| `pokeStaking` | Elysium | 10 min | Starts the next $liquid staking reward period |
+| `pokeStaking` | Elysium | 10 min | Starts the next the coin staking reward period |
 | `bridgeOut` / `scanBridgeOut` | Elysium | 1 h | Sends the KNTQ bucket to HyperEVM; tracks every withdrawal |
 | `harvestElysium` | Elysium | 1 day | `harvestAll` when there's yield |
 | `claimWithdrawals` | HyperEVM | 1 h | Claims confirmed withdrawals from the outbox (proofs built in [src/outbox.ts](src/outbox.ts)) |
@@ -27,7 +27,7 @@ human").
 **Adaptive pieces.** Thin pools can't take a big batch within the 1% slippage band:
 - The keeper halves a piece until its simulation passes, sends one piece per token
   per tick, then doubles the size again.
-- Spacing the pieces lets the 30-minute price average keep up, so $liquid is bought
+- Spacing the pieces lets the 30-minute price average keep up, so the coin is bought
   steadily instead of all at once.
 
 Every call is simulated first. "Nothing to do" reverts are silent; price reverts
@@ -47,8 +47,8 @@ cp keeper.config.example.json keeper.config.json       # fill in deployed addres
   funds or the payout address.
 - **Oracle keeper role:** the wallet must be the oracle keeper. Pass it as `KEEPER`
   to `DeploySystem`. Changing keepers later needs a timelock operation.
-- **Ascend escrow:** `ascendEscrow` is $liquid's CreatorEscrow, the second indexed
-  address in Ascend's `EscrowLaunched` event for the $liquid launch.
+- **Ascend escrow:** `ascendEscrow` is the coin's CreatorEscrow, the second indexed
+  address in Ascend's `EscrowLaunched` event for the coin launch.
 - **Deploy blocks:** set `deployBlock` to each chain's deployment block.
 
 ## Run
