@@ -79,7 +79,7 @@
     },
     "staking": {
       "vault": "0x5B550c1DAd656B688Da2422baBb11470f5f419B0",
-      "name": "Liquid Reserve Staked HYPE",
+      "name": "Xtrahype Staked HYPE",
       "symbol": "liquidHYPE",
       "khype": "0x248888D396A546A69A188f3Deb476964e581E9d0",
       "feeTo": "0xB92c756347de468d7086a97EF112801b3371a408",
@@ -167,7 +167,7 @@
       "address": "0xb47c4C8F73F009CC0C0d3f92B388d13E293F0B65",
       "decimals": 6
     },
-    "$liquid": {
+    "the coin": {
       "address": "0x247c91C14b5Aa1cF57f02d638B0287F5cd69E9f6",
       "decimals": 18
     },
@@ -185,8 +185,8 @@
     "hypeUsdc": "0xb3032695ffb0a66e6342876dd2386835471466cb2bb70f341947d98a69e265cc",
     "hypeKntq": "0xf9b8a9101438145d62c9f03156b203c6c573931167e2d36f9061a32575706c8a",
     "khypeHype": "0x890fc38d3b7ce4482eaab02250be48f596aec0b60c10f29fa2d1ccf356c3740c",
-    "liquidReserveKntq": "",
-    "liquidReserveIsCurrency0": true,
+    "coinKntq": "",
+    "coinIsCurrency0": true,
     "liquidHype": "0xe522ea941342149346fa6641ad358ac49d8bf10abec2bba9106ac6bcc42b210c",
     "wantxUsdc": "0x8df1ba0bdc5bcba046cbaa33ee32a17f209c39d008cd204931eff3ab76430851",
     "wnvdaxUsdc": "0x257e5287163c7ed45b022ed1b9a04fcd116bab320b2e538490e85a49388ad7a1"
@@ -243,13 +243,13 @@
     },
     {
       "id": "hype-liquid",
-      "name": "HYPE-$liquid",
+      "name": "HYPE-the coin",
       "token0": "HYPE",
-      "token1": "$liquid",
+      "token1": "the coin",
       "feeTier": "2.00%",
       "pool": "0x688b3a50572b1f0f738f15586acadfd9c3954379f0d6e49d5093d8d4f5382bc9",
       "address": "0xF49AAD222D3b9937371701e411c97018285E6691",
-      "note": "A pool of its own next to Ascend's, with the same 2% fee. It is the only liquidity in that pool, so it swaps its surplus in Ascend's $liquid pool whenever it moves its range. Depositors keep 80% of the trading fees; of the rest, 4% goes to the creator wallet and 16% to the reserve.",
+      "note": "A pool of its own next to Ascend's, with the same 2% fee. It is the only liquidity in that pool, so it swaps its surplus in Ascend's the coin pool whenever it moves its range. Depositors keep 80% of the trading fees; of the rest, 4% goes to the creator wallet and 16% to the reserve.",
       "swaps": true,
       "feeTo": "0xB92c756347de468d7086a97EF112801b3371a408",
       "verified": true
@@ -281,7 +281,7 @@
       "feeTo": "0xB92c756347de468d7086a97EF112801b3371a408",
       "priceSetter": "0x26D7857d548EBADE54212BB5482f5770ae9d2548",
       "alone": true,
-      "note": "wNVDAx is the wrapped NVIDIA xStock, a tokenised stock, carried to Elysium from HyperEVM over the bridge. Its issuer says xStocks are not available in the United States or to U.S. persons, are not currently available in the United Kingdom, and that other country limits apply. Liquid Reserve has no tie to NVIDIA or to the issuer. This vault is the only liquidity in its pool (wNVDAx also trades in other pools on Elysium, which this vault does not use), so the pool's price follows the market only when someone trades against the vault, and after a large move the vault can sit in one token until trades come back.",
+      "note": "wNVDAx is the wrapped NVIDIA xStock, a tokenised stock, carried to Elysium from HyperEVM over the bridge. Its issuer says xStocks are not available in the United States or to U.S. persons, are not currently available in the United Kingdom, and that other country limits apply. Xtrahype has no tie to NVIDIA or to the issuer. This vault is the only liquidity in its pool (wNVDAx also trades in other pools on Elysium, which this vault does not use), so the pool's price follows the market only when someone trades against the vault, and after a large move the vault can sit in one token until trades come back.",
       "verified": true,
       "routes": [
         { "name": "the wNVDAx/USDC pool with a hook", "from": "USDC", "pools": [
@@ -295,9 +295,9 @@
     },
     {
       "id": "hype-liquid-old",
-      "name": "HYPE-$liquid (old)",
+      "name": "HYPE-the coin (old)",
       "token0": "HYPE",
-      "token1": "$liquid",
+      "token1": "the coin",
       "feeTier": "2.00%",
       "pool": "0x688b3a50572b1f0f738f15586acadfd9c3954379f0d6e49d5093d8d4f5382bc9",
       "address": "0xB424e3dBf7483913D9824e86d70990D11CC07ce3",
@@ -308,13 +308,13 @@
     },
     {
       "id": "hype-liquid-05",
-      "name": "HYPE-$liquid 0.5%",
+      "name": "HYPE-the coin 0.5%",
       "token0": "HYPE",
-      "token1": "$liquid",
+      "token1": "the coin",
       "feeTier": "0.50%",
       "pool": "0xa5f9c7396080b65dec8ea45b3e91ff73196751895159408323edd4265f92c802",
       "address": "0x820cD36941BFd2F0FD4A30b3293f22ea687092A1",
-      "note": "Closed before anyone deposited: the HYPE-$liquid vault (2% pool) is the one in use.",
+      "note": "Closed before anyone deposited: the HYPE-the coin vault (2% pool) is the one in use.",
       "realign": "0xE699e8bea731851CdC7c012611512022B2313012",
       "swaps": true,
       "feeTo": "0xB92c756347de468d7086a97EF112801b3371a408",
@@ -323,9 +323,9 @@
     },
     {
       "id": "hype-liquid-05-old",
-      "name": "HYPE-$liquid 0.5% (old)",
+      "name": "HYPE-the coin 0.5% (old)",
       "token0": "HYPE",
-      "token1": "$liquid",
+      "token1": "the coin",
       "feeTier": "0.50%",
       "pool": "0xa5f9c7396080b65dec8ea45b3e91ff73196751895159408323edd4265f92c802",
       "address": "0x9BDCa4A12cdbc1D74B01F1b870d12166C8A0c9e2",
@@ -336,7 +336,7 @@
       "retired": true
     }
   ],
-  "x": "https://x.com/xliquidreserve",
+  "x": "https://x.com/m00nxbt",
   "buy": [
     {
       "name": "Ascend",

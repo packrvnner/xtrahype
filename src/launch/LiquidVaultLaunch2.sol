@@ -10,7 +10,7 @@ import {StateLibrary} from "v4-core/src/libraries/StateLibrary.sol";
 import {BalanceDelta} from "v4-core/src/types/BalanceDelta.sol";
 import {LiquidityVault} from "../vaults/LiquidityVault.sol";
 
-/// @notice One transaction that opens a HYPE / $liquid liquidity vault on a plain pool
+/// @notice One transaction that opens a HYPE / the coin liquidity vault on a plain pool
 /// with a chosen fee. Trading apps on Elysium route through plain native-HYPE pools with
 /// a 0.5% fee and a tick spacing of 100, which neither Ascend's pool nor the first vault's
 /// 2% pool is; this is the vault for that kind of pool.
@@ -33,12 +33,12 @@ contract LiquidVaultLaunch2 {
     IPoolManager public immutable poolManager;
     address public immutable whype;
     address public immutable liquid;
-    /// Ascend's $liquid / WHYPE pool: the price reference.
+    /// Ascend's the coin / WHYPE pool: the price reference.
     PoolId public immutable ascendPoolId;
     PoolId public immutable poolId;
     uint24 public immutable poolFee;
     int24 public immutable tickSpacing;
-    /// The price the pool was created at (or already had), as sqrtPriceX96 of $liquid per HYPE.
+    /// The price the pool was created at (or already had), as sqrtPriceX96 of the coin per HYPE.
     uint160 public immutable startSqrtPriceX96;
     bool public immutable createdPool;
 
@@ -61,7 +61,7 @@ contract LiquidVaultLaunch2 {
         address feeRecipient;
         address owner;
         address keeper;
-        uint256 depositCap; // in $liquid, measured on the vault's whole value
+        uint256 depositCap; // in the coin, measured on the vault's whole value
         string name;
         string symbol;
     }
@@ -131,7 +131,7 @@ contract LiquidVaultLaunch2 {
     }
 
     /// Ascend's pool holds the two tokens in address order. The vault's pool holds native HYPE
-    /// (the zero address) first, so it quotes $liquid per HYPE.
+    /// (the zero address) first, so it quotes the coin per HYPE.
     function _marketPrice(IPoolManager pm, PoolId ascend, address liquid_, address whype_) private view returns (uint160) {
         (uint160 a,,,) = pm.getSlot0(ascend);
         if (a == 0) revert NoMarket();

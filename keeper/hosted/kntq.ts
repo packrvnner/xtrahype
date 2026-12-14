@@ -1,4 +1,4 @@
-// Liquid Reserve: the bot's KNTQ staking job (liquidKNTQ).
+// Xtrahype: the bot's KNTQ staking job (liquidKNTQ).
 //
 // People on Elysium put KNTQ into the staking queue (src/staking/KntqStakeQueue.sol), or liquidKNTQ when they want
 // to leave. Nothing else is asked of them: this job carries every batch through.
@@ -254,7 +254,7 @@ export async function runKntq(deps: Deps, stateIn: KntqState | null, cfg: KntqCo
       last = Date.now();
       const res = await deps.fetch(url, {
         method: "POST",
-        headers: { "content-type": "application/json", "user-agent": "liquid-reserve-keeper/1" },
+        headers: { "content-type": "application/json", "user-agent": "xtrahype-keeper/1" },
         body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
       });
       const j: any = await res.json();

@@ -69,7 +69,7 @@ HL_COIN = "@1192"                                        # ANTX/USDC on Hyperliq
 FEE, SPACING = 3000, 60                                  # 0.30%
 MAIN, ALT = 30, 30                                       # half-widths in tick spacings, as the other vaults
 CAP = 300 * 10**18                                       # wANTx of total value (about $26,000 at $87), to start with
-NAME, SYMBOL = "Liquid Reserve Vault wANTx-USDC v2", "lrvwANTx-USDC-2"
+NAME, SYMBOL = "Xtrahype Vault wANTx-USDC v2", "lrvwANTx-USDC-2"
 TICKET_GAS = 1_000_000                                   # for the bridge to create the token on Elysium (about 490,000 used)
 
 sh("forge", "build", "--silent")
@@ -88,9 +88,9 @@ def c2(contract, salt_text, types, values):
     return addr, salt + init[2:], args
 
 
-setter, d_setter, a_setter = c2("EmptyPoolPrice", "liquidreserve.xyz EmptyPoolPrice v1", "address", [PM])
+setter, d_setter, a_setter = c2("EmptyPoolPrice", "xtrahype.xyz EmptyPoolPrice v1", "address", [PM])
 vault, d_vault, a_vault = c2(
-    "LiquidityVaultV2", "liquidreserve.xyz wANTx-USDC vault v2",
+    "LiquidityVaultV2", "xtrahype.xyz wANTx-USDC vault v2",
     "((address,address,uint24,int24,address),address,address,address,address,address,string,string,int24,int24,uint256)",
     [f"({KEY},{PM},{FEE_TO},{WHYPE},{OWNER},{BOT},{NAME},{SYMBOL},{MAIN},{ALT},{CAP})"])
 

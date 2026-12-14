@@ -6,7 +6,7 @@
 // yet" until the vault exists on-chain.
 //
 // Reads: one Multicall3 request with the rest of the page's. Previews: one request to Uniswap's quoter.
-// The chart and the APY: Kinetiq's own kHYPE rate over time, from the Liquid Reserve history service
+// The chart and the APY: Kinetiq's own kHYPE rate over time, from the Xtrahype history service
 // ("stake-history"). Stakers, fees paid and the activity list: the vault's own events, in one request.
 import { addr, uint, words, toUint, topicAddr, MULTICALL } from "./abi.js";
 import { esc, explorer, tile, sk, segbar, S as SER } from "./ui.js";

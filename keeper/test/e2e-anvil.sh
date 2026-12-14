@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# End-to-end: deploys Liquid Reserve on local anvil forks of Elysium and HyperEVM
+# End-to-end: deploys Xtrahype on local anvil forks of Elysium and HyperEVM
 # mainnet, then drives it with the real keeper. Nothing touches the real chains
 # except read-only state fetching by anvil.
 #
@@ -20,7 +20,7 @@ KNTQ_H=0x000000000000780555bD0BCA3791f89f9542c2d6
 SKNTQ=0x696238e0Ca31c94e24ca4CBe7921754E172E4d0F
 POOL_MANAGER=0xE2e105d3F7209A9DA11f83cCf3E7398a753823F1 # holds KNTQ on Elysium
 L1_GATEWAY=0xd97B30dE0bA0C2eAeE942afce77530e06c5F122c   # holds KNTQ on HyperEVM
-COIN=0x75E2fF9730AC84eb995D7733971821E9125c7f38         # Ascend coin standing in for \$liquid
+COIN=0x75E2fF9730AC84eb995D7733971821E9125c7f38         # Ascend coin standing in for \the coin
 
 step() { printf '\n\033[1m== %s\033[0m\n' "$*"; }
 pass() { printf '  \033[32mPASS\033[0m %s\n' "$*"; }
@@ -52,13 +52,13 @@ HB=broadcast/Deploy.s.sol/999/run-latest.json
 SAL=$(addr_of $HB StakeAndLock); HRES=$(addr_of $HB LockedReserve); YB=$(addr_of $HB YieldUnstakeBridge)
 echo "  StakeAndLock $SAL, reserve $HRES, YieldUnstakeBridge $YB"
 
-step "Deploying the Elysium side (FeeInbox + system; Ascend coin as \$liquid)"
+step "Deploying the Elysium side (FeeInbox + system; Ascend coin as \the coin)"
 E_START=$(cast block-number --rpc-url $E)
 HYPEREVM_STAKE_AND_LOCK=$SAL forge script script/Deploy.s.sol:SimulateOnFork --rpc-url $E --broadcast --private-key $KEY --sender $ADDR --slow -q >/dev/null
 EB=broadcast/Deploy.s.sol/99901/run-latest.json
 ORACLE=$(addr_of $EB V4TwapOracle); INBOX=$(addr_of $EB FeeInbox); FEEROUTER=$(addr_of $EB FeeSplitter)
 ALLOC=$(addr_of $EB InflowAllocator); PAYOUT=$(addr_of $EB CreatorPayout); YR=$(addr_of $EB YieldRouter)
-ERES=$(addr_of $EB LockedReserve); BOUT=$(addr_of $EB BridgeOut); STAKING=$(addr_of $EB LiquidReserveStaking)
+ERES=$(addr_of $EB LockedReserve); BOUT=$(addr_of $EB BridgeOut); STAKING=$(addr_of $EB CoinStaking)
 read VAULT_USDC VAULT_KNTQ < <(python3 -c "import json; t=[x['contractAddress'] for x in json.load(open('$EB'))['transactions'] if x.get('contractName')=='LiquidityVault' and x.get('transactionType')=='CREATE']; print(*t)")
 echo "  vaults HYPE-USDC $VAULT_USDC, HYPE-KNTQ $VAULT_KNTQ"
 echo "  oracle $ORACLE, reserve $ERES, bridgeOut $BOUT, yieldRouter $YR"
@@ -73,7 +73,7 @@ cat > "$WORK/keeper.config.json" <<JSON
     "tokens": {
       "KNTQ": "$KNTQ_E", "kHYPE": "0x248888D396A546A69A188f3Deb476964e581E9d0",
       "WHYPE": "0xbA876237B0F021A6c6D852d6c26E107997cC5E81", "USDC": "0xb47c4C8F73F009CC0C0d3f92B388d13E293F0B65",
-      "liquidreserve": "$COIN"
+      "xtrahype": "$COIN"
     }
   },
   "hyperevm": {
@@ -112,10 +112,10 @@ BO=$(cast call $KNTQ_E "balanceOf(address)(uint256)" $BOUT --rpc-url $E)
 ALLOC_LEFT=$(cast call $KNTQ_E "balanceOf(address)(uint256)" $ALLOC --rpc-url $E)
 PAYOUT_ADDR=$(cast call $PAYOUT "payoutAddress()(address)" --rpc-url $E)
 USDC_OUT=$(cast call 0xb47c4C8F73F009CC0C0d3f92B388d13E293F0B65 "balanceOf(address)(uint256)" $PAYOUT_ADDR --rpc-url $E)
-echo "  reserve kHYPE principal: $KH_P"; echo "  reserve \$liquid principal:    $LR_P"
+echo "  reserve kHYPE principal: $KH_P"; echo "  reserve \the coin principal:    $LR_P"
 echo "  KNTQ in BridgeOut:       $BO"; echo "  KNTQ left in allocator:  $ALLOC_LEFT"; echo "  creator USDC:            $USDC_OUT"
 gt0 "$KH_P" && pass "kHYPE locked in the Elysium reserve" || fail "no kHYPE principal"
-gt0 "$LR_P" && pass "\$liquid locked in the Elysium reserve" || fail "no \$liquid principal"
+gt0 "$LR_P" && pass "\the coin locked in the Elysium reserve" || fail "no \the coin principal"
 gt0 "$BO" && pass "KNTQ bucket waiting in BridgeOut for HyperEVM" || fail "BridgeOut empty"
 gt0 "$USDC_OUT" && pass "creator paid in USDC" || fail "creator not paid"
 
@@ -159,9 +159,9 @@ d["elysium"]["contracts"].update(reserve="$ERES", feeInbox="$INBOX", feeRouter="
     creatorPayout="$PAYOUT", yieldRouter="$YR", bridgeOut="$BOUT", staking="$STAKING", oracle="$ORACLE")
 d["hyperevm"].update(rpc="$H")
 d["hyperevm"]["contracts"].update(reserve="$HRES", stakeAndLock="$SAL", yieldUnstakeBridge="$YB")
-d["tokens"]["\$liquid"]["address"] = "$COIN"
-d["pools"]["liquidReserveKntq"] = "0xb037fd6a45b19349809c1af2f869c2b302e9b4ce63e28d05f5887b85194a9cda"
-d["pools"]["liquidReserveIsCurrency0"] = True
+d["tokens"]["\the coin"]["address"] = "$COIN"
+d["pools"]["coinKntq"] = "0xb037fd6a45b19349809c1af2f869c2b302e9b4ce63e28d05f5887b85194a9cda"
+d["pools"]["coinIsCurrency0"] = True
 for v in d["vaults"]:
     if v["id"] == "hype-usdc": v["address"] = "$VAULT_USDC"
     if v["id"] == "hype-kntq": v["address"] = "$VAULT_KNTQ"

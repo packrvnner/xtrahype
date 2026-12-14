@@ -1,7 +1,7 @@
-// Liquid Reserve: price and range history for the vault pages.
+// Xtrahype: price and range history for the vault pages.
 //
 // Every 5 minutes this records, in one Multicall3 read, each vault pool's price (its tick),
-// Ascend's $liquid pool price, each vault's ranges and holdings, and the staking vault's
+// Ascend's the coin pool price, each vault's ranges and holdings, and the staking vault's
 // holdings (liquidHYPE). A second read, on HyperEVM, records Kinetiq's own kHYPE rate once an hour:
 // the Stake page's chart and its APY are worked out from that. The vault list comes
 // from the live site's deployment.json, so new vaults are picked up without a redeploy.
@@ -20,7 +20,7 @@ export const HISTORY_CONFIG: HistoryConfig = {
   rpc: "https://rpc.elysium.kinetiq.xyz",
   multicall: "0xcA11bde05977b3631167028862bE2a173976CA11",
   stateView: "0x27eD73aE0652fdCf71d6793412A7525f32bE9dfE",
-  deployment: "https://liquidreserve.xyz/deployment.json",
+  deployment: "https://xtrahype.xyz/deployment.json",
   rpcGapMs: 200,
   hyperevmRpc: "https://rpc.hyperliquid.xyz/evm",
   khypeAccountant: "0x9209648Ec9D448EF57116B73A2f081835643dc7A",
@@ -70,7 +70,7 @@ export async function readKhypeRate(lib: Lib, fetchFn: typeof fetch, cfg: Histor
   ];
   const res = await fetchFn(rpcUrl || cfg.hyperevmRpc, {
     method: "POST",
-    headers: { "content-type": "application/json", "user-agent": "liquid-reserve-keeper/1" },
+    headers: { "content-type": "application/json", "user-agent": "xtrahype-keeper/1" },
     body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_call", params: [{ to: cfg.multicall, data: MC.encodeFunctionData("aggregate3", [calls]) }, "latest"] }),
   });
   const j: any = await res.json();
@@ -101,7 +101,7 @@ export async function readHistoryPoint(lib: Lib, fetchFn: typeof fetch, cfg: His
   const stakeIdx = staking ? STAKE_FNS.map((fn) => add(staking, SK, fn)) : [];
   const res = await fetchFn(rpcUrl || cfg.rpc, {
     method: "POST",
-    headers: { "content-type": "application/json", "user-agent": "liquid-reserve-keeper/1" },
+    headers: { "content-type": "application/json", "user-agent": "xtrahype-keeper/1" },
     body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_call", params: [{ to: cfg.multicall, data: MC.encodeFunctionData("aggregate3", [calls]) }, "latest"] }),
   });
   const j: any = await res.json();

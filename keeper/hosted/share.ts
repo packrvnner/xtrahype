@@ -1,4 +1,4 @@
-// Liquid Reserve: the bot's creator-share job (runs inside "creator-keeper").
+// Xtrahype: the bot's creator-share job (runs inside "creator-keeper").
 //
 // Two splitters, each fixed for good, pay 20% to the creator's wallet:
 //
@@ -61,7 +61,7 @@ export const SHARE_CONFIG: ShareConfig = {
     { sym: "WHYPE", address: "0xbA876237B0F021A6c6D852d6c26E107997cC5E81", decimals: 18, min: "0.015", dust: "0.00002" },
     { sym: "USDC", address: "0xb47c4C8F73F009CC0C0d3f92B388d13E293F0B65", decimals: 6, min: "1", dust: "0.001" },
     { sym: "KNTQ", address: "0xe45a355d9e9cAd2aD85F2d03E3eE3102A036acF0", decimals: 18, min: "4.5", dust: "0.005" },
-    { sym: "$liquid", address: "0x247c91C14b5Aa1cF57f02d638B0287F5cd69E9f6", decimals: 18, min: "300000", dust: "300" },
+    { sym: "the coin", address: "0x247c91C14b5Aa1cF57f02d638B0287F5cd69E9f6", decimals: 18, min: "300000", dust: "300" },
     { sym: "kHYPE", address: "0x248888D396A546A69A188f3Deb476964e581E9d0", decimals: 18, min: "0.015", dust: "0.00002" }, // the staking vault's fee
     // the wANTx-USDC vault's fee in wANTx (about $87 each). The creator's fifth is paid out; the reserve's part goes
     // to the vault fee inbox, where it waits until the reserve has a route for wANTx (the timelock steps of
@@ -134,7 +134,7 @@ export async function runShare(deps: Deps, cfg: ShareConfig = SHARE_CONFIG): Pro
     lastCall = Date.now();
     const res = await deps.fetch(rpcUrl, {
       method: "POST",
-      headers: { "content-type": "application/json", "user-agent": "liquid-reserve-keeper/1" },
+      headers: { "content-type": "application/json", "user-agent": "xtrahype-keeper/1" },
       body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
     });
     const j: any = await res.json();

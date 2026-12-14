@@ -1,4 +1,4 @@
-// Liquid Reserve: the bot's HyperEVM job.
+// Xtrahype: the bot's HyperEVM job.
 //
 // The KNTQ share of the reserve leaves Elysium through the canonical bridge.
 // This job finishes the trip and looks after the staked side:
@@ -162,7 +162,7 @@ export async function runHyperEvm(deps: Deps, stateIn: HyperState | null, cfg: H
       last = Date.now();
       const res = await deps.fetch(url, {
         method: "POST",
-        headers: { "content-type": "application/json", "user-agent": "liquid-reserve-keeper/1" },
+        headers: { "content-type": "application/json", "user-agent": "xtrahype-keeper/1" },
         body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
       });
       const j: any = await res.json();

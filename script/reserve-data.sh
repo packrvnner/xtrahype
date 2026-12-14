@@ -150,7 +150,7 @@ if [ "${VERIFY:-0}" = "1" ]; then
   K=$(bal $KHYPE $RESERVE); Q=$(bal $KNTQ $BRIDGE_OUT); U=$(bal $USDC $LIQUID_WAIT); CW=$(bal $WHYPE $CREATOR_WAIT)
   [ "$K" != "0" ] && ok "kHYPE locked in the reserve: $(cast from-wei $K)" || bad "no kHYPE locked"
   [ "$Q" != "0" ] && ok "KNTQ waiting at the bridge: $(cast from-wei $Q)" || bad "no KNTQ at the bridge"
-  [ "$U" != "0" ] && ok "USDC parked for the \$liquid share: $(python3 -c "print($U/1e6)")" || bad "no USDC parked"
+  [ "$U" != "0" ] && ok "USDC parked for the \the coin share: $(python3 -c "print($U/1e6)")" || bad "no USDC parked"
   [ "$CW" != "0" ] && ok "creator share waiting: $(cast from-wei $CW) WHYPE" || bad "no creator share"
   export GASES PG
   python3 - <<'PY'

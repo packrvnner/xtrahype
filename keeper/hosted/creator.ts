@@ -1,4 +1,4 @@
-// Liquid Reserve: the bot's creator-cut job.
+// Xtrahype: the bot's creator-cut job.
 //
 // The fee splitter sets 20% of everything aside in the creator's waiting
 // contract. If the owner has pointed that contract at the reserve's allocator
@@ -38,7 +38,7 @@ export const CREATOR_CONFIG: CreatorConfig = {
     { sym: "WHYPE", address: "0xbA876237B0F021A6c6D852d6c26E107997cC5E81", decimals: 18, min: "0.02" },
     { sym: "USDC", address: "0xb47c4C8F73F009CC0C0d3f92B388d13E293F0B65", decimals: 6, min: "1.4" },
     { sym: "KNTQ", address: "0xe45a355d9e9cAd2aD85F2d03E3eE3102A036acF0", decimals: 18, min: "6" },
-    { sym: "$liquid", address: "0x247c91C14b5Aa1cF57f02d638B0287F5cd69E9f6", decimals: 18, min: "400000" }, // from the HYPE-$liquid vault's fees; converted once the reserve has a $liquid route
+    { sym: "the coin", address: "0x247c91C14b5Aa1cF57f02d638B0287F5cd69E9f6", decimals: 18, min: "400000" }, // from the HYPE-the coin vault's fees; converted once the reserve has a coin route
     { sym: "kHYPE", address: "0x248888D396A546A69A188f3Deb476964e581E9d0", decimals: 18, min: "0.02" }, // from the staking vault's fee
     { sym: "wANTx", address: "0xd7d0288Cef796cCc5752B4352f80b74aD2929334", decimals: 18, min: "0.016" }, // from the wANTx-USDC vault's fees; none arrives here before the reserve has a wANTx route
     { sym: "wNVDAx", address: "0x11265018bF2d5a99fb71EFaE73aD670203C1dF44", decimals: 18, min: "0.0085" }, // from the wNVDAx-USDC vault's fees; none arrives here before the reserve has a wNVDAx route
@@ -93,7 +93,7 @@ export async function runCreator(deps: Deps, cfg: CreatorConfig = CREATOR_CONFIG
     lastCall = Date.now();
     const res = await deps.fetch(rpcUrl, {
       method: "POST",
-      headers: { "content-type": "application/json", "user-agent": "liquid-reserve-keeper/1" },
+      headers: { "content-type": "application/json", "user-agent": "xtrahype-keeper/1" },
       body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
     });
     const j: any = await res.json();

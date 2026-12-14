@@ -19,7 +19,7 @@ interface IWrapped {
 
 /// @notice The pre-launch reserve on a copy of Elysium mainnet, wired to the LIVE
 /// vault fee inbox: fees -> 20% creator / 80% reserve -> kHYPE locked, KNTQ to
-/// the bridge, USDC parked for the $liquid share.
+/// the bridge, USDC parked for the coin share.
 ///
 ///   ELYSIUM_FORK=true forge test --match-contract PreLaunchElysium -vv
 contract PreLaunchElysiumTest is Test {
@@ -136,7 +136,7 @@ contract PreLaunchElysiumTest is Test {
         console2.log("kHYPE locked (1e-6):", khype / 1e12);
         console2.log("kHYPE principal in HYPE (1e-6):", b.reserve().principal(KHYPE) / 1e12);
         console2.log("KNTQ at the bridge (1e-3):", kntq / 1e15);
-        console2.log("USDC parked for $liquid (1e-6):", usdc);
+        console2.log("USDC parked for the coin (1e-6):", usdc);
         assertGt(khype, 0);
         assertGt(b.reserve().principal(KHYPE), 0);
         assertGt(kntq, 32e18, "40% of 80 KNTQ directly, plus what WHYPE and USDC bought");

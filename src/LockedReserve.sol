@@ -8,16 +8,16 @@ import {SafeCast} from "@openzeppelin/contracts/utils/math/SafeCast.sol";
 import {IRateProvider} from "./interfaces/IRateProvider.sol";
 
 /// @title LockedReserve
-/// @notice The Liquid Reserve treasury. It holds one to three assets and can
+/// @notice The Xtrahype treasury. It holds one to three assets and can
 /// never be withdrawn from. Only yield ever leaves, and only to the immutable
-/// `yieldRouter`. Deployed twice: on Elysium (kHYPE, $liquid) and on HyperEVM (sKNTQ,
+/// `yieldRouter`. Deployed twice: on Elysium (kHYPE, the coin) and on HyperEVM (sKNTQ,
 /// staked natively there).
 ///
 /// How "locked" is enforced:
 /// - No owner, no admin, no upgrade proxy, no withdraw function. Every setting is
 ///   an immutable fixed at deployment.
 /// - Principal is tracked per asset in underlying units (HYPE for kHYPE, KNTQ for
-///   staked KNTQ, $liquid for $liquid). It only increases, through `deposit`.
+///   staked KNTQ, the coin for the coin). It only increases, through `deposit`.
 /// - `harvest` can send out only the value above principal.
 /// - The reported exchange rate is capped to grow at most
 ///   MAX_RATE_GROWTH_BPS_PER_YEAR, so even a faulty or compromised rate provider
@@ -68,7 +68,7 @@ contract LockedReserve is ReentrancyGuard {
     error ZeroRate(address asset);
 
     /// @param assets_ reserve assets; unused trailing slots are address(0)
-    ///        (e.g. [kHYPE, $liquid, 0] on Elysium, [sKNTQ, 0, 0] on HyperEVM)
+    ///        (e.g. [kHYPE, the coin, 0] on Elysium, [sKNTQ, 0, 0] on HyperEVM)
     /// @param rateProviders_ rate provider per asset; address(0) means 1:1
     /// @param yieldRouter_ the only recipient of harvested yield
     constructor(address[3] memory assets_, IRateProvider[3] memory rateProviders_, address yieldRouter_) {

@@ -75,10 +75,10 @@ give(T.WHYPE, D.vaultFeeSplit, 10n ** 13n);
 warp(86_400 + 60);
 r = await run();
 check("dust is left alone", r.actions.length === 0);
-give(T["$liquid"], D.vaultFeeSplit, 400_000n * E18);
-c0 = balOf(T["$liquid"], D.creator);
+give(T["the coin"], D.vaultFeeSplit, 400_000n * E18);
+c0 = balOf(T["the coin"], D.creator);
 r = await run(); show(r);
-check("$liquid fees are paid out the same way", balOf(T["$liquid"], D.creator) - c0 === 80_000n * E18 && balOf(T["$liquid"], D.vaultFeeInbox) >= 320_000n * E18);
+check("the coin fees are paid out the same way", balOf(T["the coin"], D.creator) - c0 === 80_000n * E18 && balOf(T["the coin"], D.vaultFeeInbox) >= 320_000n * E18);
 
 console.log("5. reserve yield: nothing until the timelock step is done");
 give(T.kHYPE, D.yieldWait, E18 / 100n);

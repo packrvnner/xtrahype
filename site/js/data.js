@@ -11,8 +11,8 @@ export function connect(cfg) {
 }
 
 export const isLaunched = (cfg) => has(cfg.elysium.contracts.reserve);
-/** The $liquid coin exists on Ascend (the reserve's later parts may not be built yet). */
-export const coinLive = (cfg) => has(cfg.tokens?.["$liquid"]?.address);
+/** The coin coin exists on Ascend (the reserve's later parts may not be built yet). */
+export const coinLive = (cfg) => has(cfg.tokens?.["the coin"]?.address);
 
 // ---------------------------------------------------------------- prices
 
@@ -63,7 +63,7 @@ async function outsidePrices(cfg, h) {
 
 export async function loadMarket({ cfg, e, h }) {
   const P = cfg.pools;
-  const pools = [[P.hypeUsdc, 18, 6], [P.hypeKntq, 18, 18], [P.khypeHype, 18, 18], [P.liquidHype || P.liquidReserveKntq, 18, 18], [P.wantxUsdc, 6, 18], [P.wnvdaxUsdc, 18, 6]];
+  const pools = [[P.hypeUsdc, 18, 6], [P.hypeKntq, 18, 18], [P.khypeHype, 18, 18], [P.liquidHype || P.coinKntq, 18, 18], [P.wantxUsdc, 6, 18], [P.wnvdaxUsdc, 18, 6]];
   const asked = pools.filter(([id]) => id);
   const [rets, skntqRate, ref] = await Promise.all([
     e.multicall(asked.map(([id]) => ({ to: P.stateView, data: encode(SEL.getSlot0, b32(id)) }))), // one request for every pool
@@ -73,8 +73,8 @@ export async function loadMarket({ cfg, e, h }) {
   const [usdcPerHype, kntqPerHype, hypePerKhype, lrPool, wantxPerUsdc, usdcPerWnvdax] = pools.map(([id, d0, d1]) => (id ? slot0Price(rets[asked.findIndex((x) => x[0] === id)], d0, d1) : NaN));
   const hype = usdcPerHype;
   const kntq = hype / kntqPerHype;
-  // the $liquid pool quotes its pair asset per $liquid (or the inverse, by currency order); the pair is HYPE or KNTQ
-  const lrInKntq = P.liquidReserveIsCurrency0 ? lrPool : 1 / lrPool;
+  // the coin pool quotes its pair asset per the coin (or the inverse, by currency order); the pair is HYPE or KNTQ
+  const lrInKntq = P.coinIsCurrency0 ? lrPool : 1 / lrPool;
   const lrPairUsd = P.liquidHype ? hype : kntq;
   return {
     usd: {
@@ -82,7 +82,7 @@ export async function loadMarket({ cfg, e, h }) {
       KNTQ: kntq,
       kHYPE: hype * hypePerKhype,
       USDC: 1,
-      "$liquid": isFinite(lrInKntq) ? lrInKntq * lrPairUsd : NaN,
+      "the coin": isFinite(lrInKntq) ? lrInKntq * lrPairUsd : NaN,
       sKNTQ: kntq * skntqRate,
       // wANTx trades on Elysium only in the vault's own pool (USDC first there); until that pool exists, the outside price
       wANTx: wantxPerUsdc > 0 && isFinite(wantxPerUsdc) ? 1 / wantxPerUsdc : ref.wANTx ?? NaN,
@@ -192,7 +192,7 @@ export async function loadFlywheel({ cfg, e }, market) {
     t.toReserveUsd += usdOf(token, toUint(w[1]));
   }
   for (const l of routed) {
-    // amountIn, then Split{creator, burnLiquidReserve, compound, ecosystemKntq, ecosystemHype, holders, lpBonus, liquidity}
+    // amountIn, then Split{creator, burnCoin, compound, ecosystemKntq, ecosystemHype, holders, lpBonus, liquidity}
     const w = words(l.data), token = topicAddr(l.topics[1]);
     t.burnedLr += units(toUint(w[2]));
     t.compoundedUsd += usdOf(token, toUint(w[3]));
@@ -201,9 +201,9 @@ export async function loadFlywheel({ cfg, e }, market) {
     t.stakersLr += units(toUint(w[6]));
   }
   for (const l of paid) {
-    // amountIn, usdcOut, hypeOut, kntqOut, liquidReserveOut
+    // amountIn, usdcOut, hypeOut, kntqOut, coinOut
     const w = words(l.data);
-    t.creatorUsd += units(toUint(w[1]), 6) + units(toUint(w[2])) * market.usd.HYPE + units(toUint(w[3])) * market.usd.KNTQ + units(toUint(w[4])) * (market.usd["$liquid"] || 0);
+    t.creatorUsd += units(toUint(w[1]), 6) + units(toUint(w[2])) * market.usd.HYPE + units(toUint(w[3])) * market.usd.KNTQ + units(toUint(w[4])) * (market.usd["the coin"] || 0);
   }
   for (const l of harvested) {
     const w = words(l.data), asset = topicAddr(l.topics[1]);

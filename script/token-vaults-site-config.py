@@ -68,7 +68,7 @@ SHARE = "Depositors keep 80% of the trading fees; of the rest, 4% goes to the cr
 def about(v):
     coin = f"{v['coin']} ({v['sym']})" if v["coin"].lower() != v["sym"].lower() else v["sym"]
     risk = (f"{v['sym']} is a small community coin whose price can move a great deal in a day; the vault holds it, so the value of a "
-            f"deposit moves with it. Liquid Reserve has no tie to the coin's project. ")
+            f"deposit moves with it. Xtrahype has no tie to the coin's project. ")
     if v["new"]:
         return (f"A vault for {coin} in a pool of its own, because the coin's main pool cannot take a vault. This vault is the only "
                 f"liquidity in its pool, so the pool's price follows the market only when someone trades against the vault, and after a "

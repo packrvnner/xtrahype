@@ -1,4 +1,4 @@
-// Liquid Reserve: the bot's reserve job (Elysium side).
+// Xtrahype: the bot's reserve job (Elysium side).
 //
 // The protocol's cut of vault fees lands in the vault fee inbox. This job moves
 // it into the reserve when that is worth the network fees:
@@ -6,7 +6,7 @@
 //   fee inbox -> fee splitter (20% creator / 80% reserve) -> allocator
 //     40% -> kHYPE, locked in the reserve
 //     40% -> KNTQ, sent to the bridge (staked and locked on HyperEVM)
-//     20% -> USDC, parked until the $liquid token exists
+//     20% -> USDC, parked until the coin token exists
 //
 // Swaps are priced against the reserve's own 30-minute average price, which the
 // bot keeps by taking a price reading every run. Readings cost network fees, so
@@ -19,11 +19,11 @@
 //      one the pool prices too high. A price that is off in the reserve's favour is fine.
 // The contracts then refuse any swap that lands more than 1% below the average.
 //
-// Fees paid in $liquid (the HYPE-$liquid vault earns part of its fees in it) take the same road, once the
-// reserve's swapper and oracle have a route for $liquid (added through the 48-hour timelock, 2026-11). The
-// allocator sells that $liquid in Ascend's pool and buys the same three assets with it. $liquid has its own price
-// feed, read only while $liquid is waiting, and its own check: a $liquid price that is off its 30-minute average
-// holds back the $liquid alone, never the other tokens.
+// Fees paid in the coin (the HYPE-the coin vault earns part of its fees in it) take the same road, once the
+// reserve's swapper and oracle have a route for the coin (added through the 48-hour timelock, 2026-11). The
+// allocator sells that the coin in Ascend's pool and buys the same three assets with it. the coin has its own price
+// feed, read only while the coin is waiting, and its own check: a coin price that is off its 30-minute average
+// holds back the coin alone, never the other tokens.
 //
 // Fees paid in kHYPE (the HYPE staking vault pays its fee in it) take the same road too: 40% of what reaches the
 // allocator is locked as it is, and the rest is sold for HYPE in the kHYPE pool and buys KNTQ and USDC. The oracle
@@ -81,8 +81,8 @@ export interface ReserveConfig {
   feeds: { hypeUsdc: string; hypeKntq: string; khypeWhype: string };
   feeInbox: string; feeSplitter: string; allocator: string; reserve: string; bridgeOut: string; oracle: string;
   creatorWait: string; liquidWait: string; yieldWait: string;
-  /** The $liquid coin and the pool the oracle prices it from (Ascend's $liquid/WHYPE pool). Fees paid in $liquid
-   *  are moved only once the oracle has a route for it. `liquidIs0`: $liquid is the pool's first token. */
+  /** The coin coin and the pool the oracle prices it from (Ascend's the coin/WHYPE pool). Fees paid in the coin
+   *  are moved only once the oracle has a route for it. `liquidIs0`: the coin is the pool's first token. */
   liquid?: { token: string; feed: string; liquidIs0: boolean };
   /** wANTx and the pool the oracle prices it from: the wANTx-USDC vault's own pool, USDC first, wANTx second. Fees
    *  paid in wANTx are moved only once the oracle has routes for it. `market`: the Hyperliquid spot pair the pool is
@@ -215,7 +215,7 @@ const REVERTS: Record<string, string> = {
 };
 const DEC: Record<string, number> = { WHYPE: 18, USDC: 6, KNTQ: 18, KHYPE: 18, LIQUID: 18, WANTX: 18, WNVDAX: 18 };
 /** How a token is written in reports. */
-const nm = (s: string) => (s === "LIQUID" ? "$liquid" : s === "KHYPE" ? "kHYPE" : s === "WANTX" ? "wANTx" : s === "WNVDAX" ? "wNVDAx" : s);
+const nm = (s: string) => (s === "LIQUID" ? "the coin" : s === "KHYPE" ? "kHYPE" : s === "WANTX" ? "wANTx" : s === "WNVDAX" ? "wNVDAx" : s);
 
 export async function runReserve(deps: Deps, cfg: ReserveConfig = RESERVE_CONFIG): Promise<ReserveReport> {
   const { Wallet, utils } = deps.ethers;
@@ -248,7 +248,7 @@ export async function runReserve(deps: Deps, cfg: ReserveConfig = RESERVE_CONFIG
     lastCall = Date.now();
     const res = await deps.fetch(rpcUrl, {
       method: "POST",
-      headers: { "content-type": "application/json", "user-agent": "liquid-reserve-keeper/1" },
+      headers: { "content-type": "application/json", "user-agent": "xtrahype-keeper/1" },
       body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
     });
     const j: any = await res.json();
@@ -317,7 +317,7 @@ export async function runReserve(deps: Deps, cfg: ReserveConfig = RESERVE_CONFIG
   for (const id of FEEDS) calls.push({ to: cfg.oracle, iface: OR, fn: "feeds", args: [id] }); // 20..22
   for (const id of FEEDS) calls.push({ to: cfg.oracle, iface: OR, fn: "meanTick", args: [id] }); // 23..25
   for (const id of FEEDS) calls.push({ to: cfg.stateView, iface: SV, fn: "getSlot0", args: [id] }); // 26..28
-  // $liquid, at the end so the positions above never move: its balances along the path (lq0..lq0+3), whether the
+  // the coin, at the end so the positions above never move: its balances along the path (lq0..lq0+3), whether the
   // oracle has a route for it yet (lq0+4), and its price feed (lq0+5 last reading, lq0+6 average, lq0+7 price now)
   const LQ = cfg.liquid, lq0 = calls.length;
   if (LQ) {
@@ -366,7 +366,7 @@ export async function runReserve(deps: Deps, cfg: ReserveConfig = RESERVE_CONFIG
   const MIX = hypeOnly ? "80% kHYPE, 20% USDC" : "40% kHYPE, 40% KNTQ, 20% USDC";
   const at = (group: number) => Object.fromEntries(SYMS.map((s, k) => [s, big(1 + group * 3 + k)])) as Record<string, bigint>;
   const inbox = at(0), splitter = at(1), allocator = at(2), creator = at(3);
-  // $liquid joins the tokens this job moves only once the oracle can price it (the timelock has added its route)
+  // the coin joins the tokens this job moves only once the oracle can price it (the timelock has added its route)
   const liquidOn = !!LQ && !!res[lq0 + 4] && res[lq0 + 4].path.length > 0 && !!res[lq0 + 5] && Number(res[lq0 + 5].lastTime) > 0 && !!res[lq0 + 7];
   const TOK: Record<string, string> = { ...T }, ALL: string[] = [...SYMS];
   if (liquidOn) {
@@ -410,7 +410,7 @@ export async function runReserve(deps: Deps, cfg: ReserveConfig = RESERVE_CONFIG
   const spot = [26, 27, 28].map((i) => Number(res[i].tick));
   const hypeUsd = 1.0001 ** spot[0] * 1e12, kntqPerHype = 1.0001 ** spot[1], kntqUsd = hypeUsd / kntqPerHype;
   report.prices = { hypeUsd, kntqUsd };
-  // $liquid in dollars, from the price in Ascend's pool right now (HYPE per $liquid, times HYPE's price)
+  // the coin in dollars, from the price in Ascend's pool right now (HYPE per the coin, times HYPE's price)
   const liqTick = liquidOn ? Number(res[lq0 + 7].tick) : 0;
   const liquidUsd = liquidOn ? hypeUsd * 1.0001 ** (LQ!.liquidIs0 ? liqTick : -liqTick) : 0;
   // kHYPE in dollars, from its own pool (HYPE per kHYPE, kHYPE being that pool's first token)
@@ -479,7 +479,7 @@ export async function runReserve(deps: Deps, cfg: ReserveConfig = RESERVE_CONFIG
 
   // ---- 1. a price reading, if the last one is getting old
   const lastTimes = [20, 21, 22].map((i) => Number(res[i].lastTime));
-  // $liquid's own feed is read only while $liquid is waiting to be converted
+  // the coin's own feed is read only while the coin is waiting to be converted
   const liqPending = liquidOn && usdOf("LIQUID", waiting.LIQUID) >= cfg.minTokenUsd;
   const liqLast = liqPending ? Number(res[lq0 + 5].lastTime) : 0;
   // and so are wANTx's and wNVDAx's, each only while its pool can take a sale at all
@@ -518,11 +518,11 @@ export async function runReserve(deps: Deps, cfg: ReserveConfig = RESERVE_CONFIG
     else if (Math.abs(m - t.tick) > cfg.maxTwapGapTicks) blocked[t.sym] = `the ${name} price is ${(Math.abs(m - t.tick) / 100).toFixed(1)}% away from its 30-minute average; waiting for it to settle`;
   }
   if (liqPending) {
-    // $liquid has no outside market to compare with: its price now must sit close to its own 30-minute average
+    // the coin has no outside market to compare with: its price now must sit close to its own 30-minute average
     const m = res[lq0 + 6] ? Number(res[lq0 + 6][0]) : null;
-    if (m === null) blocked.LIQUID = "building 30 minutes of $liquid price readings";
-    else if (poked && now - liqLast > 3600) blocked.LIQUID = "the $liquid price readings had gone stale; building 30 minutes of fresh ones";
-    else if (Math.abs(m - liqTick) > cfg.maxTwapGapTicks) blocked.LIQUID = `the $liquid price is ${(Math.abs(m - liqTick) / 100).toFixed(1)}% away from its 30-minute average; waiting for it to settle`;
+    if (m === null) blocked.LIQUID = "building 30 minutes of the coin price readings";
+    else if (poked && now - liqLast > 3600) blocked.LIQUID = "the coin price readings had gone stale; building 30 minutes of fresh ones";
+    else if (Math.abs(m - liqTick) > cfg.maxTwapGapTicks) blocked.LIQUID = `the coin price is ${(Math.abs(m - liqTick) / 100).toFixed(1)}% away from its 30-minute average; waiting for it to settle`;
   }
   if (!wait) {
     try {
@@ -545,7 +545,7 @@ export async function runReserve(deps: Deps, cfg: ReserveConfig = RESERVE_CONFIG
         if (dh < -LH) blocked.WHYPE = low("HYPE", dh, LH); else if (kHigh) blocked.WHYPE = high("KNTQ", dk, LK);
         if (dk < -LK) blocked.KNTQ = low("KNTQ", dk, LK); else if (dh > LH) blocked.KNTQ = high("HYPE", dh, LH);
         if (dh > LH) blocked.USDC = high("HYPE", dh, LH); else if (kHigh) blocked.USDC = high("KNTQ", dk, LK);
-        // $liquid becomes HYPE first, and that HYPE then buys KNTQ and USDC like any HYPE coming in
+        // the coin becomes HYPE first, and that HYPE then buys KNTQ and USDC like any HYPE coming in
         if (liquidOn && !blocked.LIQUID) { if (dh < -LH) blocked.LIQUID = low("HYPE", dh, LH); else if (kHigh) blocked.LIQUID = high("KNTQ", dk, LK); }
         // kHYPE: part is locked as it is; the rest becomes HYPE, which buys KNTQ and USDC like any HYPE coming in
         if (khypeOn) { if (dh < -LH) blocked.KHYPE = low("HYPE", dh, LH); else if (kHigh) blocked.KHYPE = high("KNTQ", dk, LK); }

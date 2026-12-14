@@ -19,7 +19,7 @@ SALT=$(cast keccak "liquidreserve.xyz HYPE-USDC vault v2")
 OUT=site/tools/vault-v2-data.json
 forge build -q
 ARGS=$(cast abi-encode "f(((address,address,uint24,int24,address),address,address,address,address,address,string,string,int24,int24,uint256))" \
-  "((0x0000000000000000000000000000000000000000,$USDC,3000,60,0x0000000000000000000000000000000000000000),$PM,$FEE_INBOX,$WHYPE,$OWNER,$BOT,Liquid Reserve Vault HYPE-USDC v2,lrvHYPE-USDC-2,30,30,$CAP)")
+  "((0x0000000000000000000000000000000000000000,$USDC,3000,60,0x0000000000000000000000000000000000000000),$PM,$FEE_INBOX,$WHYPE,$OWNER,$BOT,Xtrahype Vault HYPE-USDC v2,lrvHYPE-USDC-2,30,30,$CAP)")
 INIT="$(forge inspect LiquidityVaultV2 bytecode)${ARGS:2}"
 DATA="${SALT}${INIT:2}"
 lower() { tr 'A-F' 'a-f'; }

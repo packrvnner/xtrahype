@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
-"""Builds the data for site/tools/liquid-route.html: lets the reserve convert the $liquid it receives as fees.
+"""Builds the data for site/tools/liquid-route.html: lets the reserve convert the coin it receives as fees.
 
-Why: the HYPE-$liquid vault earns part of its fees in $liquid. The reserve's allocator turns whatever arrives into
-kHYPE (40%), KNTQ (40%) and USDC (20%, parked), but it had no way to price or swap $liquid, so that $liquid stopped
-at the fee inbox (`allocate($liquid)` reverted NoRoute).
+Why: the HYPE-the coin vault earns part of its fees in the coin. The reserve's allocator turns whatever arrives into
+kHYPE (40%), KNTQ (40%) and USDC (20%, parked), but it had no way to price or swap the coin, so that the coin stopped
+at the fee inbox (`allocate(the coin)` reverted NoRoute).
 
 What it adds, through the 48-hour timelock that owns the swapper and the oracle (one batch of seven calls):
-  oracle.addFeed(Ascend's $liquid/WHYPE pool)                      a 30-minute average price for $liquid
-  oracle.setRoute($liquid -> kHYPE | KNTQ | USDC)                   how the expected output is priced
-  swapper.setRoute($liquid -> kHYPE | KNTQ | USDC)                  where the swap goes
-Each route is two hops: $liquid -> WHYPE in Ascend's pool (its hook takes Ascend's 2% fee, so the oracle prices that
+  oracle.addFeed(Ascend's the coin/WHYPE pool)                      a 30-minute average price for the coin
+  oracle.setRoute(the coin -> kHYPE | KNTQ | USDC)                   how the expected output is priced
+  swapper.setRoute(the coin -> kHYPE | KNTQ | USDC)                  where the swap goes
+Each route is two hops: the coin -> WHYPE in Ascend's pool (its hook takes Ascend's 2% fee, so the oracle prices that
 hop with a 2% fee), then the hop the reserve already uses for WHYPE (kHYPE/WHYPE, HYPE/KNTQ or HYPE/USDC).
 Nothing else changes: the allocator, its 40/40/20 split and the 1% slippage limit are fixed in code.
 
@@ -53,12 +53,12 @@ HYPE_USDC = (f"({Z},{USDC},3000,60,{Z})", "0xb3032695ffb0a66e6342876dd2386835471
 SECOND = {KHYPE: (KHYPE_WHYPE, "false", 0), KNTQ: (HYPE_KNTQ, "true", 3000), USDC: (HYPE_USDC, "true", 3000)}
 
 HOPS = "(uint8,(address,address,uint24,int24,address),bool,address)[]"
-calls = [(ORACLE, sh("cast", "calldata", "addFeed((address,address,uint24,int24,address))", ASCEND[0]), "price feed: Ascend's $liquid pool")]
+calls = [(ORACLE, sh("cast", "calldata", "addFeed((address,address,uint24,int24,address))", ASCEND[0]), "price feed: Ascend's the coin pool")]
 for out, (pool, zero_for_one, fee) in SECOND.items():
-    calls.append((ORACLE, sh("cast", "calldata", "setRoute(address,address,bytes32[],uint24[])", LIQUID, out, f"[{ASCEND[1]},{pool[1]}]", f"[{ASCEND_FEE_PIPS},{fee}]"), f"price route: $liquid -> {out}"))
+    calls.append((ORACLE, sh("cast", "calldata", "setRoute(address,address,bytes32[],uint24[])", LIQUID, out, f"[{ASCEND[1]},{pool[1]}]", f"[{ASCEND_FEE_PIPS},{fee}]"), f"price route: the coin -> {out}"))
 for out, (pool, zero_for_one, fee) in SECOND.items():
     hops = f"[(0,{ASCEND[0]},true,{Z}),(0,{pool[0]},{zero_for_one},{Z})]"
-    calls.append((SWAPPER, sh("cast", "calldata", f"setRoute(address,address,{HOPS})", LIQUID, out, hops), f"swap route: $liquid -> {out}"))
+    calls.append((SWAPPER, sh("cast", "calldata", f"setRoute(address,address,{HOPS})", LIQUID, out, hops), f"swap route: the coin -> {out}"))
 
 targets = "[" + ",".join(c[0] for c in calls) + "]"
 values = "[" + ",".join("0" for _ in calls) + "]"

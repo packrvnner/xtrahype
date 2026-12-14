@@ -113,7 +113,7 @@ let p1 = pos();
 const liq = (p1.drop - p0.drop) + (p1.hype - p0.hype) + (p1.kntq - p0.kntq);
 check("the yield was passed on and used up", r.status === "paid" && p1.rest === 0n && p1.dir === 0n, `${f(p0.rest)} kHYPE`);
 check("a quarter was locked in the reserve again, as it is", p1.reserve - p0.reserve === (p0.rest * 2500n) / 10000n, `${f(p1.reserve - p0.reserve)} kHYPE`);
-check("the rest bought $liquid, in three equal parts: the drop and the two pools", liq > 0n && [p1.drop - p0.drop, p1.hype - p0.hype].every((x) => x === (liq * 2500n) / 7500n), `${Number(f(liq)).toFixed(0)} $liquid`);
+check("the rest bought the coin, in three equal parts: the drop and the two pools", liq > 0n && [p1.drop - p0.drop, p1.hype - p0.hype].every((x) => x === (liq * 2500n) / 7500n), `${Number(f(liq)).toFixed(0)} the coin`);
 check("the job names the split it used", r.actions.some((a: any) => /25% compound, 25% the drop, 25% pool 1, 25% pool 2/.test(a.what)));
 
 console.log("5. the owner switches everything to compounding: no price is needed, so no reading is taken");
@@ -135,7 +135,7 @@ r = await until((x) => x.status === "paid", 9);
 console.log(`          ${acts(r)}`);
 p1 = pos();
 check("the job took readings and waited for 30 minutes of them", r.status === "paid" && p1.rest === 0n);
-check("everything went to the two pools, half each, nothing to the drop or the reserve", p1.hype - p0.hype > 0n && p1.hype - p0.hype === (p1.kntq - p0.kntq) || (p1.kntq - p0.kntq) - (p1.hype - p0.hype) <= 1n, `${Number(f(p1.hype - p0.hype)).toFixed(0)} $liquid each`);
+check("everything went to the two pools, half each, nothing to the drop or the reserve", p1.hype - p0.hype > 0n && p1.hype - p0.hype === (p1.kntq - p0.kntq) || (p1.kntq - p0.kntq) - (p1.hype - p0.hype) <= 1n, `${Number(f(p1.hype - p0.hype)).toFixed(0)} the coin each`);
 check("nothing to the drop or the reserve", p1.drop === p0.drop && p1.reserve === p0.reserve);
 
 console.log("7. an amount too small to be worth it waits");

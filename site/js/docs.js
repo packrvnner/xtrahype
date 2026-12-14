@@ -7,7 +7,7 @@ import { short, amount } from "./format.js";
 import { flow, share } from "./flow.js";
 
 // The public code repository: contracts, tests, deployment records, bot and site code.
-const REPO_URL = "https://github.com/packrvnner/liquid-reserve";
+const REPO_URL = "https://github.com/packrvnner/xtrahype";
 
 const up = (x) => x.charAt(0).toUpperCase() + x.slice(1);
 
@@ -19,11 +19,11 @@ const t = (head, rows, numCols = []) =>
 const PAGES = [
   {
     group: "Start here", slug: "overview", title: "Overview",
-    html: (S, fl = flow(S)) => `<p class="lead">Liquid Reserve is a token, <b>$liquid</b>, with a reserve behind it that can never be withdrawn. Every trade pays a fee, part of that fee is locked in the reserve for good, and only the reserve's yield ever leaves.</p>
+    html: (S, fl = flow(S)) => `<p class="lead">Xtrahype is a token, <b>the coin</b>, with a reserve behind it that can never be withdrawn. Every trade pays a fee, part of that fee is locked in the reserve for good, and only the reserve's yield ever leaves.</p>
       <h2>The idea in four lines</h2>
       <ul>
-        <li><b>Trade.</b> $liquid trades against HYPE on Ascend, Elysium's launchpad, with a 2% fee.</li>
-        <li><b>Lock.</b> 40% of $liquid's share of that fee goes to the Locked Reserve's fee contract. ${fl.full ? "Nine tenths of it become staked HYPE, locked for good. One tenth buys $liquid for the drop." : `Of that, ${fl.splitText}.`}</li>
+        <li><b>Trade.</b> the coin trades against HYPE on Ascend, Elysium's launchpad, with a 2% fee.</li>
+        <li><b>Lock.</b> 40% of the coin's share of that fee goes to the Locked Reserve's fee contract. ${fl.full ? "Nine tenths of it become staked HYPE, locked for good. One tenth buys the coin for the drop." : `Of that, ${fl.splitText}.`}</li>
         <li><b>Earn.</b> The reserve earns staking yield. Principal stays; only yield can leave.</li>
         <li><b>Divide.</b> A fifth of the yield goes to the creator. ${fl.yieldOn ? `The rest is divided by shares the owner sets${fl.yieldUses ? `: today between ${esc(fl.yieldUses)}` : ""}.` : "The rest is held until its split is in force."}</li>
       </ul>
@@ -33,18 +33,18 @@ const PAGES = [
         <li><b>Nothing is printed.</b> Every payout comes from trading fees or staking yield.</li>
         <li><b>Everything is on-chain and public.</b> The <a href="#/analytics">analytics</a> page reads the contracts directly from your browser.</li>
       </ul>
-      <div class="callout warn"><p><b>Status:</b> $liquid is live on Ascend, and the locked reserve and the vaults are live on Elysium and HyperEVM. ${fl.full && fl.yieldOn ? `Since ${esc(fl.since)} the reserve takes in staked HYPE only, the drop is being filled and the yield is divided by shares.` : "The yield split is not in force yet."} None of the contracts have been <b>audited</b>. See <a href="#/docs/security">Security and status</a>.</p></div>`,
+      <div class="callout warn"><p><b>Status:</b> the coin is live on Ascend, and the locked reserve and the vaults are live on Elysium and HyperEVM. ${fl.full && fl.yieldOn ? `Since ${esc(fl.since)} the reserve takes in staked HYPE only, the drop is being filled and the yield is divided by shares.` : "The yield split is not in force yet."} None of the contracts have been <b>audited</b>. See <a href="#/docs/security">Security and status</a>.</p></div>`,
   },
   {
-    group: "Start here", slug: "token", title: "$liquid and the fee",
-    html: (S, fl = flow(S)) => `<p class="lead">$liquid launched on <b>Ascend</b>, the launchpad on Elysium, paired with <b>HYPE</b>. Ascend created the token and its pool; Liquid Reserve builds everything the fee flows into.</p>
+    group: "Start here", slug: "token", title: "the coin and the fee",
+    html: (S, fl = flow(S)) => `<p class="lead">the coin launched on <b>Ascend</b>, the launchpad on Elysium, paired with <b>HYPE</b>. Ascend created the token and its pool; Xtrahype builds everything the fee flows into.</p>
       <h2>Token facts</h2>
-      ${t(["", ""], [["Name", "Liquid Reserve"], ["Ticker", "$liquid"], ["Supply", "1,000,000,000, fixed (Ascend standard)"], ["Pair", "HYPE"], ["Trading fee", "2% on buys and sells, paid in HYPE"], ["Launch liquidity", "Locked by Ascend"]])}
+      ${t(["", ""], [["Name", "Xtrahype"], ["Ticker", "the coin"], ["Supply", "1,000,000,000, fixed (Ascend standard)"], ["Pair", "HYPE"], ["Trading fee", "2% on buys and sells, paid in HYPE"], ["Launch liquidity", "Locked by Ascend"]])}
       <h2>How the 2% is split</h2>
-      <p>Ascend takes its cut from the first 1%. Everything above it is $liquid's share of the fee, which Ascend calls the <b>creator allocation</b>. Despite the name, only a tenth of it goes to the creator (see below). Ascend's share shrinks as market cap grows:</p>
+      <p>Ascend takes its cut from the first 1%. Everything above it is the coin's share of the fee, which Ascend calls the <b>creator allocation</b>. Despite the name, only a tenth of it goes to the creator (see below). Ascend's share shrinks as market cap grows:</p>
       ${t(["Market cap (moving average)", "Creator allocation", "Ascend coin support", "Ascend protocol"], BANDS.map((b) => [b.name, `${((0.01 + b.creator) * 100).toFixed(2)}%`, b.support ? `${(b.support * 100).toFixed(2)}%` : "—", `${(b.protocol * 100).toFixed(2)}%`]), [1, 2, 3])}
       <p>The creator allocation is routed by settings fixed at launch:</p>
-      ${t(["Share", "Goes to"], [["25%", "Holder rewards, distributed by Ascend"], ["25%", "Buy and burn $liquid, by Ascend"], ["50%", `Paid out: 80% to the Locked Reserve's fee contract${fl.full ? " (nine tenths locked as staked HYPE, one tenth for the drop)" : ""}, 20% to the creator's wallet (10% of the whole allocation)`]])}
+      ${t(["Share", "Goes to"], [["25%", "Holder rewards, distributed by Ascend"], ["25%", "Buy and burn the coin, by Ascend"], ["50%", `Paid out: 80% to the Locked Reserve's fee contract${fl.full ? " (nine tenths locked as staked HYPE, one tenth for the drop)" : ""}, 20% to the creator's wallet (10% of the whole allocation)`]])}
       <div class="callout"><p>Ascend holds most creator fees until the coin's moving-average market cap stays above <b>$40,000 for an hour within 14 days</b> of launch. If it never does, or the coin goes quiet, the held fees are forfeited to Ascend's own buybacks.</p></div>`,
   },
   {
@@ -53,21 +53,21 @@ const PAGES = [
       ${t(["Share of each fee that arrives", "Becomes", "Where it ends"], fl.split.map((q) => [share(q.share), ...({
         khype: ["kHYPE (Kinetiq staked HYPE)", "Locked in the reserve on Elysium"],
         kntq: ["sKNTQ (Kinetiq staked KNTQ)", "Locked in the reserve on HyperEVM"],
-        drop: ["$liquid", "The drop: a wallet run by the protocol's bot, not locked. Burned instead once the drop is full"],
+        drop: ["the coin", "The drop: a wallet run by the protocol's bot, not locked. Burned instead once the drop is full"],
         aside: ["USDC", "Set aside, waiting"],
       })[q.key]]))}
       ${fl.full ? `<h2>How the split is set</h2>
-      <p>The reserve's allocator was built to divide every fee 40 / 40 / 20 between kHYPE, staked KNTQ and $liquid, and that contract cannot be changed. What can be changed, through the 48-hour timelock, is what it is connected to. Since ${esc(fl.since)}:</p>
+      <p>The reserve's allocator was built to divide every fee 40 / 40 / 20 between kHYPE, staked KNTQ and the coin, and that contract cannot be changed. What can be changed, through the 48-hour timelock, is what it is connected to. Since ${esc(fl.since)}:</p>
       <ul>
         <li><b>A router</b> turns the part meant for KNTQ into kHYPE and locks it in the reserve.</li>
-        <li><b>A feeder</b> takes the 20% the allocator sets aside as USDC. Half buys kHYPE and locks it. Half buys $liquid for the drop.</li>
+        <li><b>A feeder</b> takes the 20% the allocator sets aside as USDC. Half buys kHYPE and locks it. Half buys the coin for the drop.</li>
       </ul>
       <p>The owner can change this again the same way: in public, 48 hours ahead. Nothing already locked can be taken out by anyone.</p>
       <p>Two things remain from before. The staked KNTQ locked until then stays locked in the second reserve on HyperEVM. And a fee that is itself paid in KNTQ still sends 40% of itself there, because the allocator passes on a token it already holds without asking the router.</p>
       <h2>The drop</h2>
-      <p>The drop is the vessel on the home page: a wallet run by the protocol's bot that collects $liquid. It is <b>not locked</b>. It is an ordinary wallet, because Ascend pays holder rewards to wallets only, so whoever controls the bot's key controls that $liquid.</p>
+      <p>The drop is the vessel on the home page: a wallet run by the protocol's bot that collects the coin. It is <b>not locked</b>. It is an ordinary wallet, because Ascend pays holder rewards to wallets only, so whoever controls the bot's key controls that the coin.</p>
       <ul>
-        <li>It is full when it holds <b>${share(fl.capShare)}</b> of the $liquid that has not been burned${fl.cap ? ` (${amount(fl.cap)} today)` : ""}.</li>
+        <li>It is full when it holds <b>${share(fl.capShare)}</b> of the coin that has not been burned${fl.cap ? ` (${amount(fl.cap)} today)` : ""}.</li>
         <li>Once it is full, every further purchase goes to Ascend's BurnSink for good.</li>
         <li>The feeder counts what it has sent. A drop that was emptied is not filled a second time.</li>
       </ul>` : ""}
@@ -101,13 +101,13 @@ const PAGES = [
       <h2>Swap protection</h2>
       <p>Every swap is checked against a 30-minute average price and reverts if it would lose more than the slippage limit (1% at launch, 3% at most). Large amounts are processed in pieces, so buying is steady instead of all at once.</p>
       <h2>Where burned tokens go</h2>
-      <p>Ascend tokens reject the usual burn address, so $liquid is burned into Ascend's <b>BurnSink</b>, a contract that reverts on every call and can never move tokens.</p>`,
+      <p>Ascend tokens reject the usual burn address, so the coin is burned into Ascend's <b>BurnSink</b>, a contract that reverts on every call and can never move tokens.</p>`,
   },
   {
     group: "How it works", slug: "staking", title: "Staking rewards",
     html: (S) => {
       const waits = Object.entries(S.pools ?? {}).filter(([, x]) => x?.exists && !x.tokenExists).map(([k]) => S.cfg?.elysium?.rewardPools?.[k]?.symbol).filter(Boolean);
-      return `<p class="lead">Deposit liquidHYPE or liquidKNTQ in its reward pool and it earns $liquid as well, bought with a share of the reserve's yield.</p>
+      return `<p class="lead">Deposit liquidHYPE or liquidKNTQ in its reward pool and it earns the coin as well, bought with a share of the reserve's yield.</p>
       <ul>
         <li><b>How to get there.</b> Stake HYPE or KNTQ on the <a href="#/stake">Staking page</a> and you receive liquidHYPE or liquidKNTQ. The Boost card on the same page deposits it in its reward pool.</li>
         <li><b>Pro-rata.</b> Rewards are shared by amount deposited, not per wallet, so splitting into many wallets earns nothing extra.</li>
@@ -117,7 +117,7 @@ const PAGES = [
         <li><b>The share can be zero.</b> The owner sets how much of the yield each pool gets and can change it at any time. The Boost card states what a pool pays per day right now. It never states a yearly rate.</li>
       </ul>
       ${waits.length ? `<p>${esc(waits.join(" and "))} does not exist on Elysium until the first KNTQ staking batch has crossed the bridge. Until then nobody can deposit in its pool, and its share waits there.</p>` : ""}
-      <p>There is no pool for staking $liquid itself. All of this is separate from Ascend's holder rewards (25% of $liquid's share of the fee), which Ascend pays to eligible holders directly.</p>
+      <p>There is no pool for staking the coin itself. All of this is separate from Ascend's holder rewards (25% of the coin's share of the fee), which Ascend pays to eligible holders directly.</p>
       <div class="callout warn"><p>The reward pools have not been audited. Only deposit what you could afford to lose.</p></div>`;
     },
   },
@@ -130,7 +130,7 @@ const PAGES = [
         <li>The vault keeps a <b>main range</b> around the price and a side range for whichever token is left over.</li>
         <li><b>Fees compound.</b> Every deposit, and anyone pressing "Compound fees now", collects the trading fees and adds them to the ranges. The keeper bot also does it by itself whenever the fees waiting are worth at least 10 times the network fee of collecting them.</li>
         <li><b>Withdraw any time.</b> Withdrawals can't be paused. You receive your share of both tokens.</li>
-        <li><b>A vault that is alone in its pool.</b> The ANTx-USDC vault holds USDC and wANTx (the wrapped Anthropic xStock, bridged from HyperEVM) in a pool where it is the only liquidity. Its pool's price follows the market only when someone trades against the vault, and it cannot swap its own surplus there, so after a large move it holds one token until trades come back. A first deposit into it while it is empty is made at the price of Hyperliquid's ANTX/USDC market: the site lines the empty pool up with that price first. That first deposit can be one token alone: it goes in as it is, with no swap, and waits beside the price (USDC as buy orders below it, wANTx as sell orders above it) until someone trades against it. After that, a one-token deposit swaps against the vault itself, so the site limits its size, sends part back as change in the other token, and cannot take the token the vault does not hold at the time. Its fee paid in wANTx is swapped like every other fee.${(S.cfg?.vaults ?? []).some((v) => v.id === "nvda-usdc") ? ` The NVDAx-USDC vault works the same way with wNVDAx (the wrapped NVIDIA xStock, also bridged from HyperEVM) and Hyperliquid's NVDAX/USDC market, and its fee paid in wNVDAx waits in the fee holding contract until the reserve has a route for it. wNVDAx also trades in other pools on Elysium, but the one against USDC runs through an add-on (a hook) that its owner can change, which the vault contract does not accept, so this vault has a new pool of its own as well. Both tokens are tokenised stocks: their issuer says xStocks are not available in the United States or to U.S. persons, are not currently available in the United Kingdom, and that other country limits apply. Liquid Reserve has no tie to the issuer, to NVIDIA or to Anthropic.` : ""}</li>
+        <li><b>A vault that is alone in its pool.</b> The ANTx-USDC vault holds USDC and wANTx (the wrapped Anthropic xStock, bridged from HyperEVM) in a pool where it is the only liquidity. Its pool's price follows the market only when someone trades against the vault, and it cannot swap its own surplus there, so after a large move it holds one token until trades come back. A first deposit into it while it is empty is made at the price of Hyperliquid's ANTX/USDC market: the site lines the empty pool up with that price first. That first deposit can be one token alone: it goes in as it is, with no swap, and waits beside the price (USDC as buy orders below it, wANTx as sell orders above it) until someone trades against it. After that, a one-token deposit swaps against the vault itself, so the site limits its size, sends part back as change in the other token, and cannot take the token the vault does not hold at the time. Its fee paid in wANTx is swapped like every other fee.${(S.cfg?.vaults ?? []).some((v) => v.id === "nvda-usdc") ? ` The NVDAx-USDC vault works the same way with wNVDAx (the wrapped NVIDIA xStock, also bridged from HyperEVM) and Hyperliquid's NVDAX/USDC market, and its fee paid in wNVDAx waits in the fee holding contract until the reserve has a route for it. wNVDAx also trades in other pools on Elysium, but the one against USDC runs through an add-on (a hook) that its owner can change, which the vault contract does not accept, so this vault has a new pool of its own as well. Both tokens are tokenised stocks: their issuer says xStocks are not available in the United States or to U.S. persons, are not currently available in the United Kingdom, and that other country limits apply. Xtrahype has no tie to the issuer, to NVIDIA or to Anthropic.` : ""}</li>
       </ul>
       <h2>Why the mix is fixed</h2>
       <p>A deposit only ever adds liquidity in proportion to what the vault already holds. That makes the pool price at that moment irrelevant: pushing the price around before depositing buys no extra shares. It's what lets the vault work without a price oracle.</p>
@@ -164,7 +164,7 @@ const PAGES = [
       <h2>Fee</h2>
       <p><b>20% of the yield</b>, never of what you deposit. It is fixed in the contract, as is where it goes: 80% to the Locked Reserve's fee contract and 20% to the creator. There is no deposit fee and no withdrawal fee. Swapping HYPE for kHYPE and back pays the pool's own trading fee, like any swap.</p>
       <h2>Extra rewards</h2>
-      <p>liquidHYPE can be deposited in its reward pool, the Boost card on the Stake page, to earn $liquid as well. The owner sets that pool's share of the reserve's yield and can change it at any time, including to zero. See <a href="#/docs/staking">Staking rewards</a>.</p>
+      <p>liquidHYPE can be deposited in its reward pool, the Boost card on the Stake page, to earn the coin as well. The owner sets that pool's share of the reserve's yield and can change it at any time, including to zero. See <a href="#/docs/staking">Staking rewards</a>.</p>
       <h2>How yield is measured</h2>
       <p>Bridged kHYPE has no official exchange rate on Elysium, so the vault reads kHYPE's 30-minute average price in its pool, the same feed the Locked Reserve uses. Two rules keep that honest:</p>
       <ul>
@@ -184,7 +184,7 @@ const PAGES = [
   },
   {
     group: "How it works", slug: "bridge", title: "Two chains and the bridge",
-    html: () => `<p class="lead">Liquid Reserve runs on Elysium and HyperEVM, connected by Elysium's canonical bridge.</p>
+    html: () => `<p class="lead">Xtrahype runs on Elysium and HyperEVM, connected by Elysium's canonical bridge.</p>
       ${t(["Direction", "What moves", "How long"], [["Elysium → HyperEVM", "KNTQ to be staked: KNTQ staking batches, and 40% of any fee paid in KNTQ", "A day or more (it was about 6 days until mid-November 2026)"], ["HyperEVM → Elysium", "Unstaked sKNTQ yield (after a 7-day unstake)", "Minutes"]])}
       <p>Only KNTQ to be staked and its yield ever cross. Locked principal never crosses back.</p>
       <p>A transfer to Elysium that fails to execute automatically must be completed within 7 days. The keeper watches for this and completes it; anyone else can too.</p>`,
@@ -222,13 +222,13 @@ const PAGES = [
             fw.swapConfig && row("elysium", "SwapConfig", fw.swapConfig, "Names the swapper and price source the allocator uses. Owned by the timelock."),
             fw.hypeOnlyRouter && row("elysium", "HypeOnlyRouter", fw.hypeOnlyRouter, "Turns the allocator's KNTQ part into kHYPE and locks it. No owner."),
             row("elysium", "Set-aside contract", P.liquidWait, fl.drop ? "Holds the 20% set aside as USDC. Pointed at the drop feeder for good." : "Holds the 20% set aside as USDC."),
-            drop.feeder && row("elysium", "DropFeeder", drop.feeder, "Half buys kHYPE for the reserve; half buys $liquid for the drop, or burns it once the drop is full. Owned by the timelock."),
+            drop.feeder && row("elysium", "DropFeeder", drop.feeder, "Half buys kHYPE for the reserve; half buys the coin for the drop, or burns it once the drop is full. Owned by the timelock."),
             drop.wallet && row("elysium", "The drop", drop.wallet, "A wallet run by the protocol's bot. Not a contract, not locked."),
             row("elysium", "Yield contract", P.yieldWait, "Receives the reserve's yield. Pointed at the yield splitter for good."),
             cs && row("elysium", "YieldSplit", cs.yieldSplit, "20% of the yield to the creator's wallet, 80% on. No owner."),
             cs && row("elysium", "YieldRest", cs.yieldRest, fl.yieldOn ? "Holds that 80%. Pointed at the yield director for good." : "Holds that 80%."),
             fw.yieldDirector && row("elysium", "YieldDirector", fw.yieldDirector, "Divides it by shares the owner's wallet sets. A new destination takes the timelock."),
-            ...Object.values(el.rewardPools ?? {}).map((x) => row("elysium", `${esc(x.symbol)} reward pool`, x.pool, `Deposit ${esc(x.symbol)}, earn $liquid. No owner.`)),
+            ...Object.values(el.rewardPools ?? {}).map((x) => row("elysium", `${esc(x.symbol)} reward pool`, x.pool, `Deposit ${esc(x.symbol)}, earn the coin. No owner.`)),
             cs && row("elysium", "VaultFeeSplit", cs.vaultFeeSplit, "For HYPE staking and vaults opened since 17 November 2026: 20% of the fee cut to the creator, 80% to the fee holding contract."),
             row("elysium", "BridgeOut", P.bridgeOut, "Sends KNTQ to HyperEVM."),
             row("elysium", "V4TwapOracle", P.oracle, "30-minute average prices."),
@@ -237,13 +237,13 @@ const PAGES = [
             el.kntqStaking?.queue && row("elysium", "KNTQ staking queue", el.kntqStaking.queue, "Collects KNTQ into batches for the bridge."),
           ])
         : [
-            row("elysium", "LockedReserve", E.reserve, "Holds kHYPE and $liquid. No owner."),
+            row("elysium", "LockedReserve", E.reserve, "Holds kHYPE and the coin. No owner."),
             row("elysium", "FeeInbox", E.feeInbox, "Ascend's fee recipient; forwards to the fee router."),
             row("elysium", "FeeRouter", E.feeRouter, "Routes the protocol's fees into the reserve."),
             row("elysium", "InflowAllocator", E.allocator, "Splits inflows 40 / 40 / 20."),
             row("elysium", "YieldRouter", E.yieldRouter, "The six-way yield waterfall."),
             row("elysium", "CreatorPayout", E.creatorPayout, "Converts and pays the creator share."),
-            row("elysium", "LiquidReserveStaking", E.staking, "Stake $liquid, earn $liquid."),
+            row("elysium", "CoinStaking", E.staking, "Stake the coin, earn the coin."),
             row("elysium", "BridgeOut", E.bridgeOut, "Sends the KNTQ share to HyperEVM."),
             row("elysium", "V4TwapOracle", E.oracle, "30-minute average prices."),
           ];
@@ -274,11 +274,11 @@ const PAGES = [
         ["kHYPE", explorer(c, "elysium", "address", c.tokens.kHYPE.address), "Elysium · locked in the reserve"],
         ["sKNTQ", explorer(c, "hyperevm", "address", c.hyperevm.skntq), "HyperEVM · locked in the reserve"],
         ["KNTQ", explorer(c, "elysium", "address", c.tokens.KNTQ.address), "Elysium · on its way to HyperEVM"],
-        ["$liquid", c.tokens["$liquid"].address ? explorer(c, "elysium", "address", c.tokens["$liquid"].address) : `<span class="dim">Created at launch on Ascend</span>`, fl.drop ? "Elysium · held by the drop, not locked" : "Elysium"],
+        ["the coin", c.tokens["the coin"].address ? explorer(c, "elysium", "address", c.tokens["the coin"].address) : `<span class="dim">Created at launch on Ascend</span>`, fl.drop ? "Elysium · held by the drop, not locked" : "Elysium"],
       ])}
       <h2>The code</h2>
       <p>The contracts, their tests, the deployment records and the code of the bot and of this site are on <a href="${REPO_URL}" target="_blank" rel="noopener">GitHub</a>. A script there compares every source file Sourcify holds for every deployed address with the same file in the repository, byte for byte, and the README shows how to build the code and compare it with the chain yourself. Public is not audited.</p>
-      <div class="callout warn"><p>Only trust addresses listed on <b>liquidreserve.xyz</b> or posted by <a href="${X_URL}" target="_blank" rel="noopener">@${X_HANDLE}</a>. Ascend's real app is linked from its docs; <b>ascend.now is not Ascend</b>.</p></div>`;
+      <div class="callout warn"><p>Only trust addresses listed on <b>xtrahype.xyz</b> or posted by <a href="${X_URL}" target="_blank" rel="noopener">@${X_HANDLE}</a>. Ascend's real app is linked from its docs; <b>ascend.now is not Ascend</b>.</p></div>`;
     },
   },
   {
@@ -292,7 +292,7 @@ const PAGES = [
         <li><b>End-to-end keeper run</b> on forks of both chains.</li>
         <li><b>Vault source code published and verified</b> on the Elysium explorer and on Sourcify, as an exact match to what is deployed. Anyone can read it and check it against the chain. Verified means the published code is the real code. It does not mean the code has been audited.</li>
         <li><b>Reserve and flywheel source published</b> on Sourcify as an exact match: the reserve contracts (live since 15 November 2026)${fl.full && fl.yieldOn ? `, and the HYPE-only router, the drop feeder, the yield director and the reward pools (in force since ${esc(fl.since)})` : ""}. They went live on mainnet without an audit.</li>
-        <li><b>Code published on GitHub</b>: the contracts, their tests, the deployment records and the code of the bot and of this site, at <a href="${REPO_URL}" target="_blank" rel="noopener">github.com/packrvnner/liquid-reserve</a>. Anyone can build it and run the tests. Published is not audited.</li>
+        <li><b>Code published on GitHub</b>: the contracts, their tests, the deployment records and the code of the bot and of this site, at <a href="${REPO_URL}" target="_blank" rel="noopener">github.com/packrvnner/xtrahype</a>. Anyone can build it and run the tests. Published is not audited.</li>
       </ul>
       <h2>Not done yet</h2>
       <ul>
@@ -304,7 +304,7 @@ const PAGES = [
         ["Fee splitter, allocator, yield splitter, HYPE-only router, reward pools", "No one", "Nothing. No owner."],
         ["Swap settings, swap adapter and price oracle", "48-hour timelock", "Set swap routes and price feeds, the slippage limit (3% at most), and which swapper and price source the allocator uses. That is how the reserve was made HYPE-only, and it can be changed back the same way. None of it touches what is already locked."],
         ["Drop feeder", "48-hour timelock", "Name a different drop wallet, or a successor contract that takes the set-aside USDC instead."],
-        ["The drop", "The protocol's bot (an ordinary wallet)", "Holds the drop's $liquid. Not locked: the bot's key can move it."],
+        ["The drop", "The protocol's bot (an ordinary wallet)", "Holds the drop's the coin. Not locked: the bot's key can move it."],
         ["Yield director", "The owner's wallet, and the 48-hour timelock", "Owner's wallet: change the shares between the listed destinations, at once. Timelock: add a destination, name a new manager, or name a successor contract that takes the yield instead. The creator's 20% is taken before the director and cannot be changed."],
         ["Vaults", "The owner wallet, and a keeper it picks", "Owner: range widths, keeper, deposit cap, deposit pause, within hard bounds. Keeper: move the range to the current price, rate-limited. Neither can take funds or stop withdrawals."],
       ])}`,
@@ -315,10 +315,10 @@ const PAGES = [
       <h2>Risks</h2>
       <ul>
         <li><b>Smart-contract risk.</b> The contracts are unaudited today. A bug in an immutable contract can't be fixed.</li>
-        <li><b>The reserve is not a floor.</b> No one can redeem $liquid for a share of the reserve. The token's price can fall to any level.</li>
+        <li><b>The reserve is not a floor.</b> No one can redeem the coin for a share of the reserve. The token's price can fall to any level.</li>
         <li><b>Kinetiq risk.</b> kHYPE and sKNTQ depend on Kinetiq. Locked assets can't exit if Kinetiq fails.</li>
         <li><b>Price risk.</b> The reserve is staked HYPE, plus the staked KNTQ locked before 25 November 2026. Its value in dollars moves with their prices.</li>
-        <li><b>The drop is not locked.</b> It is a wallet run by the protocol's bot. If the bot's key were lost or stolen, the drop's $liquid could be moved. The reserve itself could not.</li>
+        <li><b>The drop is not locked.</b> It is a wallet run by the protocol's bot. If the bot's key were lost or stolen, the drop's the coin could be moved. The reserve itself could not.</li>
         <li><b>The split can change.</b> The owner can change the yield shares at once, and the fee split through the 48-hour timelock. Reward pools can be set to pay nothing. What is already locked cannot be taken out.</li>
         <li><b>New contracts in the path of every fee.</b> A fault in the router, the drop feeder or the yield director could strand or lose fees and yield in transit. It could not release what is locked.</li>
         <li><b>Platform risk.</b> Elysium mainnet is new, and the token depends on Ascend's contracts and rules, including fee forfeiture if early thresholds aren't met.</li>
@@ -329,7 +329,7 @@ const PAGES = [
       </ul>
       <h2>Disclosures</h2>
       <ul>
-        <li>The creator's wallet receives <b>10% of $liquid's share of the trading fee</b> (Ascend's "creator allocation"). ${yieldText(S)} ${vaultFeeText(S)}</li>
+        <li>The creator's wallet receives <b>10% of the coin's share of the trading fee</b> (Ascend's "creator allocation"). ${yieldText(S)} ${vaultFeeText(S)}</li>
         <li>The team can never withdraw reserve principal.</li>
         <li>Price support comes only from the rule-based buybacks described in these docs. No one trades to move the price or create volume.</li>
       </ul>
@@ -338,11 +338,11 @@ const PAGES = [
   {
     group: "Reference", slug: "faq", title: "FAQ",
     html: (S, fl = flow(S)) => `<h3>Can anyone ever withdraw the reserve?</h3><p>No. There's no function for it, no owner to add one, and the contract can't be upgraded.</p>
-      <h3>Can I redeem $liquid for reserve assets?</h3><p>No. The reserve backs the flywheel, not a redemption price. Only its yield leaves: a fifth to the creator, the rest divided by shares the owner sets.</p>
+      <h3>Can I redeem the coin for reserve assets?</h3><p>No. The reserve backs the flywheel, not a redemption price. Only its yield leaves: a fifth to the creator, the rest divided by shares the owner sets.</p>
       <h3>Where does the yield come from?</h3><p>Staking rewards on the reserve's kHYPE. The staked KNTQ still locked earns nothing at present. Nothing is minted to pay yield.</p>
-      ${fl.drop ? `<h3>What is the drop?</h3><p>A wallet run by the protocol's bot that collects $liquid, shown as the vessel on the home page. ${share(fl.toDrop)} of every fee buys $liquid for it until it holds ${share(fl.capShare)} of the $liquid that has not been burned; after that, that part is burned instead. It is not locked. See <a href="#/docs/reserve">The Locked Reserve</a>.</p>` : ""}
+      ${fl.drop ? `<h3>What is the drop?</h3><p>A wallet run by the protocol's bot that collects the coin, shown as the vessel on the home page. ${share(fl.toDrop)} of every fee buys the coin for it until it holds ${share(fl.capShare)} of the coin that has not been burned; after that, that part is burned instead. It is not locked. See <a href="#/docs/reserve">The Locked Reserve</a>.</p>` : ""}
       <h3>What is the point of a reserve nobody can touch?</h3><p>It never sells what is locked, and its yield keeps being paid out by the rules on the <a href="#/docs/yield">yield page</a> for as long as Kinetiq's staking runs.</p>
-      <h3>What does the creator earn?</h3><p>10% of $liquid's share of the trading fee (what Ascend calls the creator allocation). ${yieldText(S)} ${vaultFeeText(S)} It's all on-chain and shown on the Reserve page.</p>
+      <h3>What does the creator earn?</h3><p>10% of the coin's share of the trading fee (what Ascend calls the creator allocation). ${yieldText(S)} ${vaultFeeText(S)} It's all on-chain and shown on the Reserve page.</p>
       <h3>What happens if the keeper goes offline?</h3><p>Funds wait. Every step is a public function, so anyone can call it.</p>
       <h3>Where do I follow updates?</h3><p>On X: <a href="${X_URL}" target="_blank" rel="noopener">@${X_HANDLE}</a>.</p>`,
   },
@@ -366,7 +366,7 @@ const PAGES = [
       <h2>Surface</h2>
       <p>Jet black, with liquid metal on the things you can press: a steel rim with mint and sky highlights that slides toward the pointer.</p>
       <h2>Name</h2>
-      <p>Write <b>Liquid Reserve</b> for the project and <b>$liquid</b> for the token. Don't shorten the name to initials.</p>`,
+      <p>Write <b>Xtrahype</b> for the project and <b>the coin</b> for the token. Don't shorten the name to initials.</p>`,
   },
 ];
 

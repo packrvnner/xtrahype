@@ -1,8 +1,8 @@
 {
-  "name": "liquid-reserve-keeper",
+  "name": "xtrahype-keeper",
   "version": "0.1.0",
   "private": true,
-  "description": "Keeper bot for Liquid Reserve on Elysium and HyperEVM",
+  "description": "Keeper bot for Xtrahype on Elysium and HyperEVM",
   "type": "module",
   "scripts": {
     "start": "tsx src/index.ts",

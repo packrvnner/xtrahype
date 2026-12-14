@@ -1,7 +1,7 @@
 #!/bin/bash
 # Builds the three transactions that open self-balancing replacements for the HYPE-KNTQ vault
-# (LiquidityVaultV2, swaps in its own pool) and both HYPE-$liquid vaults (LiquidityVaultV3,
-# swap in Ascend's $liquid pool, where the other liquidity is). Each goes through the standard
+# (LiquidityVaultV2, swaps in its own pool) and both HYPE-the coin vaults (LiquidityVaultV3,
+# swap in Ascend's the coin pool, where the other liquidity is). Each goes through the standard
 # CREATE2 factory, so every address is known beforehand. Same pools, widths and caps as the vaults
 # they replace. Their fee cut goes to VaultFeeSplit (FeeSplitter: 20% to the creator wallet, 80% to the
 # vault fee inbox, which ends up in the reserve; created by step 1 of site/tools/creator-share.html).
@@ -29,12 +29,12 @@ lower() { tr 'A-F' 'a-f'; }
 c2() { local h; h=$(cast keccak "0xff$(echo ${FACTORY:2} | lower)${2:2}$(cast keccak "$1" | cut -c3-)"); cast to-check-sum-address "0x${h:26}"; }
 V2T="f(((address,address,uint24,int24,address),address,address,address,address,address,string,string,int24,int24,uint256))"
 V3T="f(((address,address,uint24,int24,address),address,address,address,address,address,string,string,int24,int24,uint256,(address,address,uint24,int24,address),uint24))"
-S1=$(cast keccak "liquidreserve.xyz HYPE-KNTQ vault v2")
-I1="$(forge inspect LiquidityVaultV2 bytecode)$(cast abi-encode "$V2T" "(($Z,$KNTQ,3000,60,$Z),$PM,$FEE_TO,$WHYPE,$OWNER,$BOT,Liquid Reserve Vault HYPE-KNTQ v2,lrvHYPE-KNTQ-2,30,30,90000000000000000000000)" | cut -c3-)"
-S2=$(cast keccak "liquidreserve.xyz HYPE-liquid vault v3")
-I2="$(forge inspect LiquidityVaultV3 bytecode)$(cast abi-encode "$V3T" "(($Z,$LIQUID,20000,200,$Z),$PM,$FEE_TO,$WHYPE,$OWNER,$BOT,Liquid Reserve Vault HYPE-liquid v3,lrvHYPE-LIQUID-3,30,30,300000000000000000000000000,$ASCEND,20000)" | cut -c3-)"
-S3=$(cast keccak "liquidreserve.xyz HYPE-liquid 0.5% vault v3")
-I3="$(forge inspect LiquidityVaultV3 bytecode)$(cast abi-encode "$V3T" "(($Z,$LIQUID,5000,100,$Z),$PM,$FEE_TO,$WHYPE,$OWNER,$BOT,Liquid Reserve Vault HYPE-liquid 0.5% v3,lrvHYPE-LIQUID-05-3,60,60,300000000000000000000000000,$ASCEND,20000)" | cut -c3-)"
+S1=$(cast keccak "xtrahype.xyz HYPE-KNTQ vault v2")
+I1="$(forge inspect LiquidityVaultV2 bytecode)$(cast abi-encode "$V2T" "(($Z,$KNTQ,3000,60,$Z),$PM,$FEE_TO,$WHYPE,$OWNER,$BOT,Xtrahype Vault HYPE-KNTQ v2,lrvHYPE-KNTQ-2,30,30,90000000000000000000000)" | cut -c3-)"
+S2=$(cast keccak "xtrahype.xyz HYPE-liquid vault v3")
+I2="$(forge inspect LiquidityVaultV3 bytecode)$(cast abi-encode "$V3T" "(($Z,$LIQUID,20000,200,$Z),$PM,$FEE_TO,$WHYPE,$OWNER,$BOT,Xtrahype Vault HYPE-liquid v3,lrvHYPE-LIQUID-3,30,30,300000000000000000000000000,$ASCEND,20000)" | cut -c3-)"
+S3=$(cast keccak "xtrahype.xyz HYPE-liquid 0.5% vault v3")
+I3="$(forge inspect LiquidityVaultV3 bytecode)$(cast abi-encode "$V3T" "(($Z,$LIQUID,5000,100,$Z),$PM,$FEE_TO,$WHYPE,$OWNER,$BOT,Xtrahype Vault HYPE-liquid 0.5% v3,lrvHYPE-LIQUID-05-3,60,60,300000000000000000000000000,$ASCEND,20000)" | cut -c3-)"
 A1=$(c2 "$I1" "$S1"); A2=$(c2 "$I2" "$S2"); A3=$(c2 "$I3" "$S3")
 export OUT RPC FACTORY OWNER BOT FEE_TO A1 A2 A3 D1="${S1}${I1:2}" D2="${S2}${I2:2}" D3="${S3}${I3:2}"
 python3 - <<'PY'
@@ -47,8 +47,8 @@ def step(i, title, vault, data, contract):
     return s
 json.dump({"chainId": 99901, "rpc": E["RPC"], "explorer": "https://elyscan.live", "owner": E["OWNER"], "keeper": E["BOT"], "feeTo": E["FEE_TO"], "steps": [
     step("hype-kntq", "HYPE-KNTQ (swaps in its own pool)", E["A1"], E["D1"], "LiquidityVaultV2"),
-    step("hype-liquid", "HYPE-$liquid 2% (swaps in Ascend's pool)", E["A2"], E["D2"], "LiquidityVaultV3"),
-    step("hype-liquid-05", "HYPE-$liquid 0.5% (swaps in Ascend's pool)", E["A3"], E["D3"], "LiquidityVaultV3"),
+    step("hype-liquid", "HYPE-the coin 2% (swaps in Ascend's pool)", E["A2"], E["D2"], "LiquidityVaultV3"),
+    step("hype-liquid-05", "HYPE-the coin 0.5% (swaps in Ascend's pool)", E["A3"], E["D3"], "LiquidityVaultV3"),
 ]}, open(out, "w"), indent=2)
 PY
 echo "HYPE-KNTQ v2        $A1"; echo "HYPE-liquid 2% v3   $A2"; echo "HYPE-liquid 0.5% v3 $A3"; echo "wrote $OUT"

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Builds the one transaction that opens the HYPE / $liquid vault on Elysium mainnet
+# Builds the one transaction that opens the HYPE / the coin vault on Elysium mainnet
 # through the standard CREATE2 factory, so its addresses are known beforehand.
 # Writes site/tools/liquid-vault-data.json. Sends nothing. VERIFY=1 replays it on a fork.
 set -euo pipefail
@@ -14,7 +14,7 @@ ASCEND_POOL=0xe522ea941342149346fa6641ad358ac49d8bf10abec2bba9106ac6bcc42b210c
 FEE_INBOX=0x2AfD3850794b84205667CE2826b09FA5bf1c3a5c
 OWNER=0x822aA88543b9da39c4c3D856857379E17526C1E8
 BOT=0x0461663d46DA68264966a0670335E3ecf0b96F3C
-CAP=300000000000000000000000000   # 300,000,000 $liquid, measured on the vault's whole value
+CAP=300000000000000000000000000   # 300,000,000 the coin, measured on the vault's whole value
 SALT=$(cast keccak "liquidreserve.xyz HYPE-liquid vault v1")
 OUT=site/tools/liquid-vault-data.json
 forge build -q

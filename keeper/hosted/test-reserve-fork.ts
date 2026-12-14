@@ -79,7 +79,7 @@ try {
   check("moved", r.status === "moving" && r.actions.filter((a) => a.confirmed === true).length >= 3);
   check("kHYPE locked in the reserve", balOf(T.KHYPE, cfg.reserve) > 0n, utils.formatEther(balOf(T.KHYPE, cfg.reserve).toString()));
   check("KNTQ at the bridge", balOf(T.KNTQ, cfg.bridgeOut) > 0n, utils.formatEther(balOf(T.KNTQ, cfg.bridgeOut).toString()));
-  check("USDC parked for $liquid", balOf(T.USDC, cfg.liquidWait) > 0n, utils.formatUnits(balOf(T.USDC, cfg.liquidWait).toString(), 6));
+  check("USDC parked for the coin", balOf(T.USDC, cfg.liquidWait) > 0n, utils.formatUnits(balOf(T.USDC, cfg.liquidWait).toString(), 6));
   check("creator share waiting", balOf(T.WHYPE, cfg.creatorWait) > 0n, utils.formatEther(balOf(T.WHYPE, cfg.creatorWait).toString()));
   check("fee inbox emptied of WHYPE", balOf(T.WHYPE, cfg.feeInbox) === 0n && balOf(T.WHYPE, cfg.allocator) === 0n);
   if (process.env.STOP_AFTER_MOVE === "1") { console.log("stopping here; the fork is left with fees moved"); process.exit(failed ? 1 : 0); }

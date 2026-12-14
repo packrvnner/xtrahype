@@ -77,7 +77,7 @@ interface ISeat {
     function proposePayee(uint256 i, address next) external;
 }
 
-/// @notice Rehearsal: launch a stand-in for $liquid on Ascend (KNTQ pair, 2% fee, custom
+/// @notice Rehearsal: launch a stand-in for the coin on Ascend (KNTQ pair, 2% fee, custom
 /// mix 25% holders / 25% buyback-and-burn / 50% payee) with the LIVE vault fee inbox as
 /// the payee, trade it, and follow the creator fees into the live reserve.
 ///
@@ -219,7 +219,7 @@ contract AscendRehearsalTest is Test {
         console2.log("  creator's waiting contract +KNTQ (1e-3):", (IERC20(KNTQ).balanceOf(CREATOR_WAIT) - b0[3]) / 1e15);
         console2.log("  kHYPE locked in the reserve + (1e-6):", (IERC20(KHYPE).balanceOf(RESERVE) - b0[0]) / 1e12);
         console2.log("  KNTQ at the bridge + (1e-3):", (IERC20(KNTQ).balanceOf(BRIDGE_OUT) - b0[1]) / 1e15);
-        console2.log("  USDC parked for the $liquid share + (1e-6):", IERC20(USDC).balanceOf(LIQUID_WAIT) - b0[2]);
+        console2.log("  USDC parked for the coin share + (1e-6):", IERC20(USDC).balanceOf(LIQUID_WAIT) - b0[2]);
         assertEq(IERC20(KNTQ).balanceOf(CREATOR_WAIT) - b0[3], inInbox / 5);
         assertGt(IERC20(KHYPE).balanceOf(RESERVE), b0[0]);
         assertEq(IERC20(KNTQ).balanceOf(BRIDGE_OUT) - b0[1], (inInbox - inInbox / 5) * 4 / 10);
@@ -269,7 +269,7 @@ interface IWrappedHype {
     function deposit() external payable;
 }
 
-/// @notice The same rehearsal with $liquid paired with HYPE instead of KNTQ: the creator
+/// @notice The same rehearsal with the coin paired with HYPE instead of KNTQ: the creator
 /// fees then arrive as wrapped HYPE.
 contract AscendRehearsalHypePairTest is Test {
     IPoolManager constant PM = IPoolManager(0xE2e105d3F7209A9DA11f83cCf3E7398a753823F1);
@@ -391,7 +391,7 @@ contract AscendRehearsalHypePairTest is Test {
         console2.log("  creator's waiting contract +HYPE (1e-6):", (IERC20(WHYPE).balanceOf(CREATOR_WAIT) - b0[3]) / 1e12);
         console2.log("  kHYPE locked in the reserve + (1e-6):", (IERC20(KHYPE).balanceOf(RESERVE) - b0[0]) / 1e12);
         console2.log("  KNTQ at the bridge + (1e-3):", (IERC20(KNTQ).balanceOf(BRIDGE_OUT) - b0[1]) / 1e15);
-        console2.log("  USDC parked for the $liquid share + (1e-6):", IERC20(USDC).balanceOf(LIQUID_WAIT) - b0[2]);
+        console2.log("  USDC parked for the coin share + (1e-6):", IERC20(USDC).balanceOf(LIQUID_WAIT) - b0[2]);
         assertEq(IERC20(WHYPE).balanceOf(CREATOR_WAIT) - b0[3], inInbox / 5);
         assertGt(IERC20(KHYPE).balanceOf(RESERVE), b0[0]);
         assertGt(IERC20(KNTQ).balanceOf(BRIDGE_OUT), b0[1]);

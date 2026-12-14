@@ -17,7 +17,7 @@ import {LockedReserve} from "./LockedReserve.sol";
 ///   40% -> kHYPE -> Elysium reserve
 ///   40% -> KNTQ  -> BridgeOut (to HyperEVM, where it is staked as sKNTQ and
 ///                   locked in the HyperEVM reserve)
-///   20% -> $liquid    -> Elysium reserve
+///   20% -> the coin    -> Elysium reserve
 /// @dev Permissionless: anyone (usually the keeper) can call `allocate`. Swaps
 /// are oracle-guarded by GuardedSwap.
 contract InflowAllocator is GuardedSwap, ReentrancyGuard {

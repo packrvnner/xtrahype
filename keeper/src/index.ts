@@ -1,4 +1,4 @@
-// Liquid Reserve keeper: runs the flywheel on Elysium and HyperEVM.
+// Xtrahype keeper: runs the flywheel on Elysium and HyperEVM.
 //   npm start                  run forever
 //   npm run once               run every task once, then exit (for cron)
 //   npm start -- --task NAME   run one task once

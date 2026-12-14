@@ -24,11 +24,11 @@ interface IRewardPool {
 /// here, as kHYPE, and `distribute` splits it between a list of destinations by shares that add up to 100%:
 ///
 /// - Compound: it buys kHYPE (or is kHYPE already) and is locked in the reserve again.
-/// - The drop: it buys $liquid, handed to the drop feeder, which puts it in the drop or burns it once the drop
+/// - The drop: it buys the coin, handed to the drop feeder, which puts it in the drop or burns it once the drop
 ///   is full.
-/// - A reward pool: it buys $liquid, added to that pool's rewards. People who deposit their staking token
+/// - A reward pool: it buys the coin, added to that pool's rewards. People who deposit their staking token
 ///   there earn it over the following week.
-/// - A plain address: it buys $liquid, sent there (for an incentive contract that only needs to receive it).
+/// - A plain address: it buys the coin, sent there (for an incentive contract that only needs to receive it).
 ///
 /// Who can change what:
 /// - The manager (the owner's wallet) changes the shares, at once, at any time. It cannot add a destination.
@@ -80,7 +80,7 @@ contract YieldDirector is ReentrancyGuard {
     event DestinationAdded(uint256 indexed index, Kind kind, address target);
     event ManagerSet(address indexed manager);
     event SuccessorSet(address indexed successor);
-    /// @notice `amount` of `token` was split: `khypeToReserve` kHYPE locked again, `liquidBought` $liquid shared
+    /// @notice `amount` of `token` was split: `khypeToReserve` kHYPE locked again, `liquidBought` the coin shared
     /// between the other destinations.
     event Distributed(address indexed token, uint256 amount, uint256 khypeToReserve, uint256 liquidBought);
     event PassedOn(address indexed successor, address indexed token, uint256 amount);
@@ -223,7 +223,7 @@ contract YieldDirector is ReentrancyGuard {
             return (0, 0);
         }
 
-        // "compound" is destination 0; everything else is paid in $liquid, bought in one go
+        // "compound" is destination 0; everything else is paid in the coin, bought in one go
         uint256 compoundBps = _destinations[0].bps;
         uint256 forReserve = amount * compoundBps / BPS;
         uint256 forLiquid = amount - forReserve;
@@ -241,7 +241,7 @@ contract YieldDirector is ReentrancyGuard {
         emit Distributed(token, amount, khypeToReserve, liquidBought);
     }
 
-    /// @dev Hands `bought` $liquid to the destinations after "compound", by their shares of `liquidBps`. The last
+    /// @dev Hands `bought` the coin to the destinations after "compound", by their shares of `liquidBps`. The last
     /// one with a share takes what rounding left over.
     function _share(uint256 bought, uint256 liquidBps) private {
         uint256 n = _destinations.length;

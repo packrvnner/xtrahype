@@ -20,7 +20,7 @@ export const alert = (m: string) => log("ALERT", m);
 function postWebhook(msg: string) {
   try {
     const url = new URL(webhook!);
-    const body = JSON.stringify({ content: `Liquid Reserve keeper: ${msg}`, text: `Liquid Reserve keeper: ${msg}` });
+    const body = JSON.stringify({ content: `Xtrahype keeper: ${msg}`, text: `Xtrahype keeper: ${msg}` });
     const req = request(url, { method: "POST", headers: { "content-type": "application/json" } });
     req.on("error", () => {});
     req.end(body);

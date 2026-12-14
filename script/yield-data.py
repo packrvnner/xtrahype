@@ -4,7 +4,7 @@
 The locked reserve lets only its yield out. A fifth already goes to the creator (YieldSplit). The other four fifths
 wait in YieldRest, whose destination can be set once, for good, by the 48-hour timelock. `src/YieldDirector.sol`
 becomes that destination. It splits the yield by shares the owner's wallet can change at any time, between:
-compounding into the reserve, the $liquid drop, and reward pools paid in $liquid (`src/staking/RewardPool.sol`),
+compounding into the reserve, the coin drop, and reward pools paid in the coin (`src/staking/RewardPool.sol`),
 to start with one for people who deposit liquidHYPE and one for liquidKNTQ. New destinations can only be added
 through the timelock.
 
@@ -12,8 +12,8 @@ Three steps on the page, then a form for the shares:
   1  create the two reward pools and the director (any wallet; one transaction through Multicall3 and the
      standard CREATE2 factory, so the addresses are known beforehand)
   2  timelock: start the 48 hours (owner wallet)
-       oracle.setRoute(kHYPE -> $liquid)     kHYPE/HYPE, then Ascend's pool (2% fee)
-       swapper.setRoute(kHYPE -> $liquid)
+       oracle.setRoute(kHYPE -> the coin)     kHYPE/HYPE, then Ascend's pool (2% fee)
+       swapper.setRoute(kHYPE -> the coin)
        yieldRest.setTarget(director)         PERMANENT
   3  timelock: finish (owner wallet, 48 hours later)
 The director hands the drop's share to the drop feeder (script/drop-data.py), so the feeder has to exist before
@@ -85,22 +85,22 @@ def c2(contract, salt_text, types, values):
     return addr, salt + init[2:], args
 
 
-hype_pool, d_hype, a_hype = c2("src/staking/RewardPool.sol:RewardPool", "liquid-reserve.reward-pool.liquidhype.v1", "address,address", [LIQUID_HYPE, LIQUID])
-kntq_pool, d_kntq, a_kntq = c2("src/staking/RewardPool.sol:RewardPool", "liquid-reserve.reward-pool.liquidkntq.v1", "address,address", [LIQUID_KNTQ, LIQUID])
+hype_pool, d_hype, a_hype = c2("src/staking/RewardPool.sol:RewardPool", "xtrahype.reward-pool.liquidhype.v1", "address,address", [LIQUID_HYPE, LIQUID])
+kntq_pool, d_kntq, a_kntq = c2("src/staking/RewardPool.sol:RewardPool", "xtrahype.reward-pool.liquidkntq.v1", "address,address", [LIQUID_KNTQ, LIQUID])
 director, d_dir, a_dir = c2(
-    "src/YieldDirector.sol:YieldDirector", "liquid-reserve.yield-director.v1",
+    "src/YieldDirector.sol:YieldDirector", "xtrahype.yield-director.v1",
     "address,address,address,address,address,address,address,address,address,address[],uint16[]",
     [TIMELOCK, OWNER, KHYPE, LIQUID, RESERVE, FEEDER, ORACLE, SWAPPER, SWAP_CONFIG, f"[{hype_pool},{kntq_pool}]", "[" + ",".join(map(str, SHARES)) + "]"])
 assert same(target, Z) or same(target, director), f"YieldRest already points somewhere else: {target}"
 # one transaction creates all three: Multicall3 calls the factory three times, and none may fail
 create = sh("cast", "calldata", "aggregate3((address,bool,bytes)[])", "[" + ",".join(f"({FACTORY},false,{d})" for d in (d_hype, d_kntq, d_dir)) + "]")
 
-# ---- the timelock batch. kHYPE -> HYPE in the kHYPE pool (kHYPE is its first token), then HYPE -> $liquid in
-# Ascend's pool ($liquid is its first token, so paying HYPE in is zeroForOne = false).
+# ---- the timelock batch. kHYPE -> HYPE in the kHYPE pool (kHYPE is its first token), then HYPE -> the coin in
+# Ascend's pool (the coin is its first token, so paying HYPE in is zeroForOne = false).
 HOPS = "(uint8,(address,address,uint24,int24,address),bool,address)[]"
 calls = [
-    (ORACLE, sh("cast", "calldata", "setRoute(address,address,bytes32[],uint24[])", KHYPE, LIQUID, f"[{KHYPE_WHYPE[1]},{ASCEND[1]}]", f"[0,{ASCEND_FEE_PIPS}]"), "price route: kHYPE -> $liquid"),
-    (SWAPPER, sh("cast", "calldata", f"setRoute(address,address,{HOPS})", KHYPE, LIQUID, f"[(0,{KHYPE_WHYPE[0]},true,{Z}),(0,{ASCEND[0]},false,{Z})]"), "swap route: kHYPE -> $liquid"),
+    (ORACLE, sh("cast", "calldata", "setRoute(address,address,bytes32[],uint24[])", KHYPE, LIQUID, f"[{KHYPE_WHYPE[1]},{ASCEND[1]}]", f"[0,{ASCEND_FEE_PIPS}]"), "price route: kHYPE -> the coin"),
+    (SWAPPER, sh("cast", "calldata", f"setRoute(address,address,{HOPS})", KHYPE, LIQUID, f"[(0,{KHYPE_WHYPE[0]},true,{Z}),(0,{ASCEND[0]},false,{Z})]"), "swap route: kHYPE -> the coin"),
     (YIELD_REST, sh("cast", "calldata", "setTarget(address)", director), "the yield goes to the director, for good"),
 ]
 targets = "[" + ",".join(c[0] for c in calls) + "]"

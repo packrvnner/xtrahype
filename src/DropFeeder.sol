@@ -11,26 +11,26 @@ import {SwapConfig} from "./SwapConfig.sol";
 import {LockedReserve} from "./LockedReserve.sol";
 
 /// @title DropFeeder
-/// @notice Fills "the drop" with $liquid, and burns once the drop is full.
+/// @notice Fills "the drop" with the coin, and burns once the drop is full.
 ///
 /// The reserve's allocator sets a fifth of every fee aside as USDC. That USDC is passed to this contract, and
 /// `feed` splits it in two:
 ///
 /// - half buys kHYPE and locks it in the reserve, like the rest of the fee;
-/// - half buys $liquid. While the drop holds less than 5% of the supply that has not been burned, the $liquid
+/// - half buys the coin. While the drop holds less than 5% of the supply that has not been burned, the coin
 ///   goes to the drop. Whatever does not fit is sent to Ascend's burn address, for good, and counted.
 ///
 /// So of every fee, a tenth goes to the drop or the burn and nine tenths end as staked HYPE in the reserve.
 ///
 /// The drop is an ordinary wallet, run by the protocol's bot, because Ascend pays holder rewards to wallets
-/// only. This contract cannot stop that wallet from moving its $liquid. What it does: it remembers how much it
+/// only. This contract cannot stop that wallet from moving its the coin. What it does: it remembers how much it
 /// has sent, and counts the drop as holding at least that much. So the most it will ever send to the drop is
 /// one full line's worth: a drop that was emptied does not get a second filling.
 ///
 /// Every purchase is held to the reserve's 30-minute average price less the slippage limit in SwapConfig, and
 /// what arrives is measured. Anyone may call `feed`.
 ///
-/// `addLiquid` puts $liquid that someone already holds through the same rule: into the drop while it has room,
+/// `addLiquid` puts the coin that someone already holds through the same rule: into the drop while it has room,
 /// to the burn address otherwise. The reserve's yield uses it for the share of the yield that goes to the drop.
 ///
 /// The owner is the 48-hour timelock. It can do two things: name a different drop wallet (if the bot's wallet
@@ -41,7 +41,7 @@ contract DropFeeder is Ownable2Step, ReentrancyGuard {
     using SafeERC20 for IERC20;
 
     uint256 private constant BPS = 10_000;
-    /// @notice Share of the USDC that buys $liquid; the rest buys kHYPE for the reserve.
+    /// @notice Share of the USDC that buys the coin; the rest buys kHYPE for the reserve.
     uint256 public constant DROP_BPS = 5_000;
     /// @notice The drop is full when it holds this share of the supply that has not been burned.
     uint256 public constant CAP_BPS = 500;
@@ -49,7 +49,7 @@ contract DropFeeder is Ownable2Step, ReentrancyGuard {
     IERC20 public immutable usdc;
     IERC20 public immutable liquid;
     IERC20 public immutable khype;
-    /// @notice Ascend's burn address for $liquid: a contract with no functions, so nothing sent there can leave.
+    /// @notice Ascend's burn address for the coin: a contract with no functions, so nothing sent there can leave.
     address public immutable burnSink;
     LockedReserve public immutable reserve;
     /// @notice The reserve's real price source and swap contract.
@@ -70,9 +70,9 @@ contract DropFeeder is Ownable2Step, ReentrancyGuard {
     uint256 public burned;
 
     /// @notice One call of `feed`: `usdcIn` became `khypeToReserve` kHYPE locked in the reserve, `liquidToDrop`
-    /// $liquid sent to the drop and `liquidBurned` $liquid sent to the burn address.
+    /// the coin sent to the drop and `liquidBurned` the coin sent to the burn address.
     event Fed(uint256 usdcIn, uint256 khypeToReserve, uint256 liquidToDrop, uint256 liquidBurned);
-    /// @notice `from` handed over $liquid: `liquidToDrop` went to the drop and `liquidBurned` to the burn address.
+    /// @notice `from` handed over the coin: `liquidToDrop` went to the drop and `liquidBurned` to the burn address.
     event LiquidAdded(address indexed from, uint256 liquidToDrop, uint256 liquidBurned);
     event PassedOn(address indexed successor, uint256 usdcAmount);
     event DropSet(address indexed drop);
@@ -117,12 +117,12 @@ contract DropFeeder is Ownable2Step, ReentrancyGuard {
     // The drop's level
     // ---------------------------------------------------------------------
 
-    /// @notice $liquid that has not been burned: the total supply less what sits at the burn address.
+    /// @notice the coin that has not been burned: the total supply less what sits at the burn address.
     function unburnedSupply() public view returns (uint256) {
         return liquid.totalSupply() - liquid.balanceOf(burnSink);
     }
 
-    /// @notice How much $liquid the drop holds when it is full: 5% of the unburned supply.
+    /// @notice How much the coin the drop holds when it is full: 5% of the unburned supply.
     function cap() public view returns (uint256) {
         return unburnedSupply() * CAP_BPS / BPS;
     }
@@ -133,7 +133,7 @@ contract DropFeeder is Ownable2Step, ReentrancyGuard {
         return balance > sentToDrop ? balance : sentToDrop;
     }
 
-    /// @notice How much more $liquid fits in the drop before purchases start to burn.
+    /// @notice How much more the coin fits in the drop before purchases start to burn.
     function room() public view returns (uint256) {
         uint256 c = cap();
         uint256 h = held();
@@ -173,7 +173,7 @@ contract DropFeeder is Ownable2Step, ReentrancyGuard {
         emit Fed(amount, khypeToReserve, liquidToDrop, liquidBurned);
     }
 
-    /// @notice Takes `amount` of $liquid from the caller and puts it where a purchase would go: into the drop
+    /// @notice Takes `amount` of the coin from the caller and puts it where a purchase would go: into the drop
     /// while it has room, to the burn address otherwise. Nothing comes back to the caller.
     function addLiquid(uint256 amount) external nonReentrant returns (uint256 liquidToDrop, uint256 liquidBurned) {
         if (amount == 0) revert ZeroAmount();
@@ -189,7 +189,7 @@ contract DropFeeder is Ownable2Step, ReentrancyGuard {
         emit LiquidAdded(msg.sender, liquidToDrop, liquidBurned);
     }
 
-    /// @dev Sends `amount` of $liquid held here to the drop, as far as it fits, and the rest to the burn address.
+    /// @dev Sends `amount` of the coin held here to the drop, as far as it fits, and the rest to the burn address.
     function _place(uint256 amount) private returns (uint256 liquidToDrop, uint256 liquidBurned) {
         uint256 space = room();
         liquidToDrop = amount > space ? space : amount;

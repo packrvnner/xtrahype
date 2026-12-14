@@ -4,7 +4,7 @@
 The vault is created through the standard CREATE2 factory, so its address is known before anything is sent, and
 any wallet may send the transaction: who sends it has no power over the vault. Its settings are fixed here:
 
-  token            Liquid Reserve Staked HYPE (liquidHYPE)   name chosen by the owner, 2026-11-20
+  token            Xtrahype Staked HYPE (liquidHYPE)   name chosen by the owner, 2026-11-20
   asset            kHYPE, Kinetiq's staked HYPE as bridged to Elysium
   pool             the kHYPE / WHYPE Uniswap v4 pool the reserve already swaps in
   rate provider    the reserve's own kHYPE rate (30-minute average of that pool)
@@ -29,7 +29,7 @@ def sh(*args):
 
 
 LOCAL = "--local" in sys.argv
-NAME, SYMBOL = "Liquid Reserve Staked HYPE", "liquidHYPE"
+NAME, SYMBOL = "Xtrahype Staked HYPE", "liquidHYPE"
 OWNER = "0x822aA88543b9da39c4c3D856857379E17526C1E8"
 FACTORY = "0x4e59b44847b379578588920cA78FbF26c0B4956C"      # the standard CREATE2 factory
 MULTICALL3 = "0xcA11bde05977b3631167028862bE2a173976CA11"

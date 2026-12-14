@@ -1,6 +1,6 @@
 // Vault charts: the pool price over time with the vault's liquidity ranges behind it,
 // a map of where the vault's liquidity sits right now, and a small range strip for
-// the vault list. History comes from the Liquid Reserve history service: every pool's
+// the vault list. History comes from the Xtrahype history service: every pool's
 // trades since the day it was created (the low, high and last price of each stretch,
 // so short spikes are kept), plus a reading every 5 minutes. The current state always
 // comes straight from the chain.
@@ -70,11 +70,11 @@ function niceLevels(lo, hi, n = 5) {
 
 // ---------------------------------------------------------------- history
 
-/** The pool Ascend trades $liquid in, shown beside a $liquid vault's own pool. Its tick is the inverse when the coin is listed first there. */
+/** The pool Ascend trades the coin in, shown beside a coin vault's own pool. Its tick is the inverse when the coin is listed first there. */
 export function refFor(cfg, v) {
   const pool = cfg.pools?.liquidHype;
-  if (v.token1 !== "$liquid" || !pool || pool.toLowerCase() === String(v.pool).toLowerCase()) return null;
-  return { pool, invert: cfg.pools.liquidReserveIsCurrency0 !== false, name: "Ascend pool" };
+  if (v.token1 !== "the coin" || !pool || pool.toLowerCase() === String(v.pool).toLowerCase()) return null;
+  return { pool, invert: cfg.pools.coinIsCurrency0 !== false, name: "Ascend pool" };
 }
 
 const CANDLE = [[2 * 86_400, "5m"], [10 * 86_400, "30m"], [40 * 86_400, "2h"], [160 * 86_400, "8h"], [Infinity, "1d"]];
@@ -139,7 +139,7 @@ function series(v, d, ref) {
   const same = (a, b) => a && a.main.lo === b.main.lo && a.main.hi === b.main.hi && a.alt.lo === b.alt.lo && a.alt.hi === b.alt.hi && hasLiq(a.main.liq) === hasLiq(b.main.liq) && hasLiq(a.alt.liq) === hasLiq(b.alt.liq);
   if (!v.empty && !same(lastR, live)) ranges.push({ ...live, t: lastR ? now : Math.max(now - 300, pool[0]?.t ?? now) });
   const refPts = (d.ref ?? []).map(([t, k]) => ({ t, k: ref?.invert ? -k : k }));
-  // The chart starts at the earliest thing it has: for a $liquid vault that is Ascend's pool, where the coin has
+  // The chart starts at the earliest thing it has: for a coin vault that is Ascend's pool, where the coin has
   // traded since launch, so the token's price shows from day one and not only from the day the vault's own pool opened.
   const first = Math.min(...[pool[0]?.t, ranges[0]?.t, refPts[0]?.t].filter((x) => x !== undefined));
   const t0 = span ? Math.max(now - span, Math.min(first, now - 60)) : first;
@@ -185,7 +185,7 @@ export function rangeStats(s) {
  */
 export function priceRangeCard(v, o = {}) {
   v = shown(v);
-  const refName = o.refName ?? (v.token1 === "$liquid" ? "Ascend pool price" : null);
+  const refName = o.refName ?? (v.token1 === "the coin" ? "Ascend pool price" : null);
   return `<div class="card prc">
     <div class="prc-top">
       <div><div class="label">Price and liquidity range</div>
@@ -308,7 +308,7 @@ function drawPriceRange(el, v, s, ref, o = {}) {
   // range moves
   segs.slice(1).forEach(({ a }) => { svg += `<line class="move" x1="${X(a)}" x2="${X(a)}" y1="${m.t}" y2="${m.t + ph}"/><path class="move-mark" d="M${X(a)},${m.t + 2}l4,5l-4,5l-4,-5z"/>`; });
 
-  // Ascend's price (for $liquid vaults), dashed
+  // Ascend's price (for the coin vaults), dashed
   const refIn = s.ref.filter((p, i) => i + 1 >= s.ref.length || s.ref[i + 1].t >= s.t0);
   if (refIn.length) {
     let d = "";

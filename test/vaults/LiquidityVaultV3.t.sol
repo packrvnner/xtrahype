@@ -68,7 +68,7 @@ contract LiquidityVaultV3Test is Deployers {
                 whype: address(whype),
                 owner: address(this),
                 keeper: keeper,
-                name: "Liquid Reserve Vault",
+                name: "Xtrahype Vault",
                 symbol: "lrvTEST",
                 mainWidth: 10,
                 altWidth: 10,

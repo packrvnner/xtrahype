@@ -25,7 +25,7 @@ def rpc(url, method, params, tries=5):
     body = json.dumps({"jsonrpc": "2.0", "id": 1, "method": method, "params": params}).encode()
     for n in range(tries):
         try:
-            req = urllib.request.Request(url, data=body, headers={"content-type": "application/json", "user-agent": "liquid-reserve-history/1"})
+            req = urllib.request.Request(url, data=body, headers={"content-type": "application/json", "user-agent": "xtrahype-history/1"})
             with urllib.request.urlopen(req, timeout=20) as r:
                 j = json.loads(r.read())
             if "error" in j:

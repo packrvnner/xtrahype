@@ -5,8 +5,8 @@ import {Test} from "forge-std/Test.sol";
 import {MockERC20} from "./mocks/MockERC20.sol";
 import {RewardPool} from "../src/staking/RewardPool.sol";
 
-/// @notice RewardPool is LiquidReserveStaking with the deposited token and the reward token made separate; these are
-/// that contract's tests with two tokens: `st` is deposited (a staking token), `lr` is earned ($liquid).
+/// @notice RewardPool is CoinStaking with the deposited token and the reward token made separate; these are
+/// that contract's tests with two tokens: `st` is deposited (a staking token), `lr` is earned (the coin).
 contract RewardPoolTest is Test {
     MockERC20 internal st;
     MockERC20 internal lr;
@@ -17,7 +17,7 @@ contract RewardPoolTest is Test {
 
     function setUp() public {
         st = new MockERC20("Staking token", "ST", 18);
-        lr = new MockERC20("Liquid Reserve", "LR", 18);
+        lr = new MockERC20("Coin", "COIN", 18);
         staking = new RewardPool(st, lr);
         address[3] memory users = [alice, bob, funder];
         for (uint256 i; i < users.length; ++i) {

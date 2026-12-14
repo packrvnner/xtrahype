@@ -84,19 +84,19 @@ function paintModel(S, root) {
     <div class="tiles" style="margin-bottom:14px">
       ${tile("Fees per day", usd(f.fees), "2% of volume")}
       ${tile("Locked per day", usd(f.locked), `${pct(f.locked / vol, 2)} of volume`)}
-      ${tile("$liquid bought per day", usd(f.bought), fl.drop ? "buyback + the drop + coin support" : "buyback + coin support")}
+      ${tile("the coin bought per day", usd(f.bought), fl.drop ? "buyback + the drop + coin support" : "buyback + coin support")}
       ${tile("Reserve after 12 months", usd(p.total), `earning ${usd(p.yieldYear)} in year one`)}
     </div>
     <div class="two">
       ${chartCard("m-reserve", "Projected reserve", "Principal locked, by asset · US dollars")}
-      ${chartCard("m-buys", "Projected $liquid buying", "Per month, by source · US dollars")}
+      ${chartCard("m-buys", "Projected the coin buying", "Per month, by source · US dollars")}
     </div>`;
   area(root.querySelector('[data-chart="m-reserve"]'), {
     id: "m-reserve", title: "Projected reserve by asset", x: p.m.x, xTitle: "Month", fmt: usd,
     series: [{ name: "kHYPE", color: SER[0], values: p.m.kh }, ...(fl.kntq > 0 ? [{ name: "sKNTQ", color: SER[1], values: p.m.kn }] : [])],
   });
   columns(root.querySelector('[data-chart="m-buys"]'), {
-    id: "m-buys", title: "Projected monthly $liquid buying", x: p.m.x, xTitle: "Month", fmt: usd,
+    id: "m-buys", title: "Projected monthly the coin buying", x: p.m.x, xTitle: "Month", fmt: usd,
     series: [
       { name: "Buyback and burn (25% of fees)", color: SER[0], values: p.m.buyback },
       { name: "For the drop (a tenth of fees in)", color: SER[1], values: p.m.bucket },
@@ -118,7 +118,7 @@ function protocol(S) {
     tile("Earned in vaults", S.vaults ? (live.length ? usd(earned) : "—") : val(undefined), "for depositors, after fees"),
   ];
   const sum = (rows) => rows.reduce((s, e) => s + e.amount, 0);
-  // Everything $liquid has ever traded for, in every pool it trades in (Ascend's and the vaults' own). Each trade is
+  // Everything the coin has ever traded for, in every pool it trades in (Ascend's and the vaults' own). Each trade is
   // counted once, by the HYPE that changed hands; the dollar figure prices that HYPE at today's price.
   const trades = h?.trades ?? [], volHype = trades.reduce((s, x) => s + x.hype, 0), bought = trades.filter((x) => x.side === "buy").length;
   const volumeTiles = [
@@ -127,15 +127,15 @@ function protocol(S) {
   ];
   if (!launched && coinLive(S.cfg)) {
     const now = S.heads?.elysium?.time ?? Date.now() / 1000, day = (h?.trades ?? []).filter((x) => x.t > now - 86400);
-    const vol = day.reduce((s, x) => s + x.hype, 0) * (m?.usd.HYPE ?? NaN), pl = m?.usd["$liquid"], supply = h?.supply || 1e9;
+    const vol = day.reduce((s, x) => s + x.hype, 0) * (m?.usd.HYPE ?? NaN), pl = m?.usd["the coin"], supply = h?.supply || 1e9;
     const tiles2 = [
-      tile("$liquid", val(pl, price), "Ascend pool, live"),
+      tile("the coin", val(pl, price), "Ascend pool, live"),
       tile("Market cap", isFinite(pl) ? usd(pl * supply) : val(undefined), `${amount(supply)} supply`),
       tile("Volume · 24h", h ? usd(vol) : val(undefined), h ? `${day.length} trade${day.length === 1 ? "" : "s"}, all pools` : ""),
       ...volumeTiles,
       tile("Locked in the reserve", S.inbox?.pre ? usd(S.inbox.pre.lockedUsd) : val(undefined), "kHYPE and sKNTQ, for good"),
-      tile("Supply burned", h?.supply ? pct(h.burned / h.supply, 3) : val(undefined), h ? `${amount(h.burned)} $liquid` : ""),
-      tile("Bought back", h ? amount(sum(h.buys)) : val(undefined), "$liquid, with fees and yield"),
+      tile("Supply burned", h?.supply ? pct(h.burned / h.supply, 3) : val(undefined), h ? `${amount(h.burned)} the coin` : ""),
+      tile("Bought back", h ? amount(sum(h.buys)) : val(undefined), "the coin, with fees and yield"),
       ...vaultTiles,
     ];
     return `<section style="margin-bottom:34px"><div class="label sec-label">Protocol</div><div class="tiles">${tiles2.join("")}</div></section>`;
@@ -143,8 +143,8 @@ function protocol(S) {
   const tiles = launched
     ? [
         tile("Total locked", val(r?.totalUsd, usd), "both reserves, for good"),
-        tile("Supply burned", h?.supply ? pct(h.burned / h.supply, 2) : val(undefined), h ? `${amount(h.burned)} $liquid` : ""),
-        tile("Bought back", h ? amount(sum(h.buys)) : val(undefined), "$liquid, all time"),
+        tile("Supply burned", h?.supply ? pct(h.burned / h.supply, 2) : val(undefined), h ? `${amount(h.burned)} the coin` : ""),
+        tile("Bought back", h ? amount(sum(h.buys)) : val(undefined), "the coin, all time"),
         ...volumeTiles,
         tile("Fees into the reserve", val(f?.toReserveUsd, usd), "all time"),
         tile("Yield harvested", val(f?.harvestedUsd, usd), "all time"),
@@ -172,9 +172,9 @@ function chartsSection(S) {
     <div class="filters"><div class="label" style="margin-right:auto;margin-left:4px">Buybacks and reserve</div>
       <div class="seggroup sm" role="group" aria-label="Time range">${RANGES.map(([d, l]) => `<button type="button" data-range="${d}" class="${ui.range === d ? "active" : ""}">${l}</button>`).join("")}</div></div>
     <div class="stack">
-      ${chartCard("buys", "$liquid bought back", "Per day, by where the tokens went · $liquid")}
+      ${chartCard("buys", "the coin bought back", "Per day, by where the tokens went · the coin")}
       <div class="two">
-        ${chartCard("burned", "Supply burned", "Running total sent to the burn sink · $liquid")}
+        ${chartCard("burned", "Supply burned", "Running total sent to the burn sink · the coin")}
         ${chartCard("principal", "Reserve principal", "Locked for good, valued at today's prices · US dollars")}
       </div>
     </div>
@@ -189,7 +189,7 @@ function mountCharts(S, root) {
   const days = daysFor(ui.range, now, first), x = days.map(dayLabel);
   const kind = (...ks) => perDay(h.buys, days, (e) => ks.includes(e.kind));
   columns(root.querySelector('[data-chart="buys"]'), {
-    id: "buys", title: "$liquid bought back per day", x, fmt: amount, height: 280,
+    id: "buys", title: "the coin bought back per day", x, fmt: amount, height: 280,
     // the first design's contracts were never deployed; its kinds are charted only if they ever are
     series: isLaunched(S.cfg)
       ? [
@@ -206,7 +206,7 @@ function mountCharts(S, root) {
         ],
   });
   area(root.querySelector('[data-chart="burned"]'), {
-    id: "burned", title: "Cumulative $liquid burned", x, fmt: amount,
+    id: "burned", title: "Cumulative the coin burned", x, fmt: amount,
     series: [{ name: "Burned", color: SER[2], values: cumulative(h.buys, days, (e) => e.kind.startsWith("burn")) }],
   });
   const px = S.market?.usd ?? {};
@@ -216,7 +216,7 @@ function mountCharts(S, root) {
     series: [
       { name: "kHYPE", color: SER[0], values: cum("kHYPE", px.HYPE) },
       { name: "sKNTQ (KNTQ sent to HyperEVM)", color: SER[1], values: cum("sKNTQ", px.KNTQ) },
-      { name: "$liquid", color: SER[2], values: cum("$liquid", px["$liquid"]) },
+      { name: "the coin", color: SER[2], values: cum("the coin", px["the coin"]) },
     ],
   });
 }
@@ -232,8 +232,8 @@ const KIND = {
   burnYield: "Bought and burned · reserve yield", reserve: "Bought and locked in the reserve", stakers: "Bought for stakers",
 };
 const TABS = [
-  ["trades", "Trades", "Every buy and sell of $liquid: in Ascend's pool and in the vaults' own pools."],
-  ["buybacks", "Buybacks", "$liquid bought with fees and with the reserve's yield: burned by Ascend's buyback, bought for the drop, burned once the drop is full, and bought for staking rewards."],
+  ["trades", "Trades", "Every buy and sell of the coin: in Ascend's pool and in the vaults' own pools."],
+  ["buybacks", "Buybacks", "the coin bought with fees and with the reserve's yield: burned by Ascend's buyback, bought for the drop, burned once the drop is full, and bought for staking rewards."],
   ["reserve", "Reserve", "Assets going into the locked reserve. Nothing ever comes back out except yield."],
   ["yield", "Yield", "The reserve's yield: a fifth to the creator, the rest divided by the yield director's shares. Each payout by the director is listed here."],
   ["vaults", "Vaults", "Deposits, withdrawals, compounded fees and range moves across the vaults."],
@@ -245,10 +245,10 @@ function activityRows(S, tab) {
     return (S.vaults ?? []).filter((v) => v.live).flatMap((v) => v.hist.events.map((e) => ({ t: e.t, what: `${v.name} · ${e.kind}`, detail: e.detail, value: e.usd !== undefined ? usd(e.usd) : "—", tx: e.tx }))).sort((a, b) => b.t - a.t);
   }
   if (!h) return null;
-  if (tab === "trades") return [...(h.trades ?? [])].reverse().map((e) => ({ t: e.t, what: `${e.side === "buy" ? "Buy" : "Sell"} · ${e.venue}`, detail: `${amount(e.liquid)} $liquid for ${e.hype.toFixed(4)} HYPE`, value: isFinite(px.HYPE) ? usd(e.hype * px.HYPE) : "—", tx: e.tx }));
-  if (tab === "buybacks") return [...h.buys].reverse().map((e) => ({ t: e.t, what: KIND[e.kind], detail: `${amount(e.amount)} $liquid`, value: isFinite(px["$liquid"]) ? usd(e.amount * px["$liquid"]) : "—", tx: e.tx }));
+  if (tab === "trades") return [...(h.trades ?? [])].reverse().map((e) => ({ t: e.t, what: `${e.side === "buy" ? "Buy" : "Sell"} · ${e.venue}`, detail: `${amount(e.liquid)} the coin for ${e.hype.toFixed(4)} HYPE`, value: isFinite(px.HYPE) ? usd(e.hype * px.HYPE) : "—", tx: e.tx }));
+  if (tab === "buybacks") return [...h.buys].reverse().map((e) => ({ t: e.t, what: KIND[e.kind], detail: `${amount(e.amount)} the coin`, value: isFinite(px["the coin"]) ? usd(e.amount * px["the coin"]) : "—", tx: e.tx }));
   if (tab === "reserve") {
-    const p = { kHYPE: px.HYPE, sKNTQ: px.KNTQ, "$liquid": px["$liquid"] };
+    const p = { kHYPE: px.HYPE, sKNTQ: px.KNTQ, "the coin": px["the coin"] };
     const locked = h.principal.map((e) => ({ t: e.t, what: e.sym === "sKNTQ" ? "KNTQ sent to stake on HyperEVM" : `${e.sym} locked`, detail: `${amount(e.amount)} ${e.sym === "sKNTQ" ? "KNTQ" : e.sym}`, value: isFinite(p[e.sym]) ? usd(e.amount * p[e.sym]) : "—", tx: e.tx }));
     const q = { HYPE: px.HYPE, WHYPE: px.HYPE, USDC: 1, KNTQ: px.KNTQ };
     const split = (h.splits ?? []).map((e) => ({ t: e.t, what: "Fees in: 80% to the reserve", detail: `${amount(e.toReserve)} ${e.sym ?? ""}`.trim(), value: isFinite(q[e.sym]) ? usd(e.toReserve * q[e.sym]) : "—", tx: e.tx }));
@@ -257,7 +257,7 @@ function activityRows(S, tab) {
   // Yield: each payout by the yield director, with what was locked again and what was bought.
   const kpx = { ...px, kHYPE: px.kHYPE ?? px.HYPE };
   const paid = (h.payouts ?? []).map((e) => {
-    const parts = [e.khype > 0 && `${amount(e.khype)} kHYPE locked again`, e.liquid > 0 && `${amount(e.liquid)} $liquid bought`].filter(Boolean);
+    const parts = [e.khype > 0 && `${amount(e.khype)} kHYPE locked again`, e.liquid > 0 && `${amount(e.liquid)} the coin bought`].filter(Boolean);
     return { t: e.t, what: "Yield paid out by the director", detail: `${amount(e.amount)} ${e.sym ?? "of a token"}${parts.length ? ": " + parts.join(", ") : ""}`, value: isFinite(kpx[e.sym]) ? usd(e.amount * kpx[e.sym]) : "—", tx: e.tx };
   });
   // (the first design's ecosystem burns: never deployed)
@@ -277,11 +277,11 @@ function activity(S) {
   const page = rows?.slice(ui.page * per, ui.page * per + per) ?? [];
   const EMPTY = {
     trades: "No trades yet.",
-    buybacks: "No buyback yet. Ascend buys and burns $liquid with a quarter of the creator fees, in batches, and each one appears here. So does each purchase for the drop.",
+    buybacks: "No buyback yet. Ascend buys and burns the coin with a quarter of the creator fees, in batches, and each one appears here. So does each purchase for the drop.",
     reserve: "Nothing locked yet. The bot moves fees into the reserve once they are worth many times the network fees.",
-    yield: isLaunched(S.cfg) ? "Nothing yet." : flow(S).yieldOn ? "No payout yet. The yield split is in force, and each payout by the yield director will be listed here: the kHYPE locked again and the $liquid bought. The Reserve page shows today's shares and what is waiting." : "Not built yet. The reserve's staking yield collects in its own contract until the part that divides it exists.",
+    yield: isLaunched(S.cfg) ? "Nothing yet." : flow(S).yieldOn ? "No payout yet. The yield split is in force, and each payout by the yield director will be listed here: the kHYPE locked again and the coin bought. The Reserve page shows today's shares and what is waiting." : "Not built yet. The reserve's staking yield collects in its own contract until the part that divides it exists.",
   };
-  const emptyText = rows === null ? (S.errors.history ? "Couldn't load on-chain history: " + esc(S.errors.history) : "Loading on-chain history…") : ui.tab !== "vaults" && !launched ? "Starts when $liquid launches." : ui.tab === "vaults" && !(S.vaults ?? []).some((v) => v.live) ? "No vault is live yet." : EMPTY[ui.tab] ?? "Nothing yet.";
+  const emptyText = rows === null ? (S.errors.history ? "Couldn't load on-chain history: " + esc(S.errors.history) : "Loading on-chain history…") : ui.tab !== "vaults" && !launched ? "Starts when the coin launches." : ui.tab === "vaults" && !(S.vaults ?? []).some((v) => v.live) ? "No vault is live yet." : EMPTY[ui.tab] ?? "Nothing yet.";
   return `<section>
     <div class="label sec-label">Activity</div>
     <div class="filters"><div class="seggroup" role="tablist" aria-label="Activity">${TABS.map(([id, name]) => `<button type="button" role="tab" aria-selected="${ui.tab === id}" data-tab="${id}" class="${ui.tab === id ? "active" : ""}">${name}</button>`).join("")}</div></div>
@@ -295,7 +295,7 @@ function activity(S) {
 export function view(S) {
   const launched = liveNow(S.cfg);
   const head = `<section class="pagehead">${eyebrow("Analytics")}<h1>Everything, <em>on the record.</em></h1>
-    <p class="lede">${launched ? "Every trade, buyback, burn and deposit below is read straight from Elysium in your browser. Nothing is reported by us." : "Read straight from Elysium in your browser. Vault figures are live now; buybacks and the reserve start charting when $liquid launches."}</p>
+    <p class="lede">${launched ? "Every trade, buyback, burn and deposit below is read straight from Elysium in your browser. Nothing is reported by us." : "Read straight from Elysium in your browser. Vault figures are live now; buybacks and the reserve start charting when the coin launches."}</p>
     ${coinLive(S.cfg) ? `<div class="actions" style="margin-top:18px">${buyLinks(S.cfg, "btn chrome")}</div>` : ""}</section>`;
   return `<div class="page">${head}${protocol(S)}${launched ? chartsSection(S) : ""}${activity(S)}${modelSection()}</div>`;
 }

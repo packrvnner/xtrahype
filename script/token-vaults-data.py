@@ -26,7 +26,7 @@ contract takes hookless pools only. So each vault sits in a hookless pool beside
 The vault is the same contract everywhere (LiquidityVaultV2, frozen source), created through the standard CREATE2
 factory, so every address is known beforehand and every vault's data is fixed and written here. Fee recipient:
 VaultFeeSplit (20% of the vault's cut to the creator wallet, 80% to the vault fee inbox), owner and keeper as the
-other vaults. Ranges: about 6,000 ticks either side (a little under half down, about 80% up), as the $liquid vaults.
+other vaults. Ranges: about 6,000 ticks either side (a little under half down, about 80% up), as the coin vaults.
 Caps: about $10,000 of value each to start with (counted in the pool's second token, so fixed here as amounts).
 
 `ref` is how the bot and the pages check a vault's pool against the coin's main market: a list of pools whose
@@ -185,7 +185,7 @@ for v in VAULTS:
     v["capRaw"] = v["cap"] * 10 ** v["dec1"]
     v["capIn"] = "USDC" if c1 == USDC else v["sym"]
     v["name"] = f"HYPE-{v['sym']}" if v["pair"] == "HYPE" else f"{v['sym']}-USDC"
-    v["shareName"], v["shareSymbol"] = f"Liquid Reserve Vault {v['name']} v2", f"lrv{v['name']}-2"
+    v["shareName"], v["shareSymbol"] = f"Xtrahype Vault {v['name']} v2", f"lrv{v['name']}-2"
     v["saltText"] = f"liquidreserve.xyz {v['name']} vault v2"
     v["salt"] = keccak(v["saltText"])
     key = "(" + ",".join(str(x) for x in v["key"]) + ")"

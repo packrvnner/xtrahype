@@ -3,18 +3,18 @@ pragma solidity ^0.8.26;
 
 import {Test} from "forge-std/Test.sol";
 import {MockERC20} from "./mocks/MockERC20.sol";
-import {LiquidReserveStaking} from "../src/LiquidReserveStaking.sol";
+import {CoinStaking} from "../src/CoinStaking.sol";
 
 contract LRStakingTest is Test {
     MockERC20 internal lr;
-    LiquidReserveStaking internal staking;
+    CoinStaking internal staking;
     address internal alice = makeAddr("alice");
     address internal bob = makeAddr("bob");
     address internal funder = makeAddr("funder");
 
     function setUp() public {
-        lr = new MockERC20("Liquid Reserve", "LR", 18);
-        staking = new LiquidReserveStaking(lr);
+        lr = new MockERC20("Coin", "COIN", 18);
+        staking = new CoinStaking(lr);
         address[3] memory users = [alice, bob, funder];
         for (uint256 i; i < users.length; ++i) {
             lr.mint(users[i], 1e30);
@@ -118,7 +118,7 @@ contract LRStakingTest is Test {
     function test_RevertWhen_WithdrawMoreThanStaked() public {
         _stake(alice, 100e18);
         vm.prank(alice);
-        vm.expectRevert(LiquidReserveStaking.InsufficientStake.selector);
+        vm.expectRevert(CoinStaking.InsufficientStake.selector);
         staking.withdraw(101e18);
     }
 

@@ -1,4 +1,4 @@
-// Fees paid in $liquid reach the reserve: the timelock batch built by script/liquid-route-data.py, sent exactly as
+// Fees paid in the coin reach the reserve: the timelock batch built by script/liquid-route-data.py, sent exactly as
 // site/tools/liquid-route.html sends it, and then the bot's real reserve job, on a LOCAL anvil fork of Elysium
 // (never a real network):
 //   anvil --fork-url https://rpc.elysium.kinetiq.xyz --port 8597, then: cast rpc evm_mine --rpc-url http://127.0.0.1:8597
@@ -49,17 +49,17 @@ for (const a of [BOT, TRADER]) { cast(`rpc anvil_setCode ${a} 0x`); cast(`rpc an
 for (const a of [OWNER, TL]) { cast(`rpc anvil_impersonateAccount ${a}`); cast(`rpc anvil_setBalance ${a} 0x56BC75E2D63100000`); }
 cast("rpc evm_mine");
 as(TL, `${cfg.oracle} "setKeeper(address,bool)" ${BOT} true`);
-const fees = (n: number) => as(OWNER, `${LQ} "transfer(address,uint256)" ${cfg.feeInbox} ${E(n)}`); // stands in for $liquid fees from the vault
+const fees = (n: number) => as(OWNER, `${LQ} "transfer(address,uint256)" ${cfg.feeInbox} ${E(n)}`); // stands in for the coin fees from the vault
 
 // Where the owner's two steps stand on the real network when the copy was made: 0 = not started, 1 = both done,
 // anything else = step 1 sent (the number is when step 2 opens). The owner sent step 1 on 2026-11-20.
 const stage = BigInt(first(cast(`call ${TL} "getTimestamp(bytes32)(uint256)" ${D.id}`))[0]);
-console.log("1. before the route exists: $liquid in the fee inbox is left alone, and nothing else changes");
+console.log("1. before the route exists: the coin in the fee inbox is left alone, and nothing else changes");
 fees(500_000);
 let p0 = pos();
 let r = await run();
 console.log(`       -> ${r.status}: ${r.reason}`);
-if (stage !== 1n) check("the job does not touch $liquid", !("LIQUID" in (r.waiting ?? {})) && !r.actions.some((a: any) => /liquid/i.test(a.what)) && pos().inbox === p0.inbox, `${f(p0.inbox)} $liquid waiting`);
+if (stage !== 1n) check("the job does not touch the coin", !("LIQUID" in (r.waiting ?? {})) && !r.actions.some((a: any) => /liquid/i.test(a.what)) && pos().inbox === p0.inbox, `${f(p0.inbox)} the coin waiting`);
 else console.log("       (both owner steps are already done on the real network; skipped)");
 
 console.log("2. the two owner steps, with the exact data the page sends");
@@ -81,11 +81,11 @@ if (stage === 0n) {
 } else console.log("       (both steps are already done on the real network)");
 const routeLen = (c: string, sig: string, out: string) => (cast(`call ${c} "${sig}" ${LQ} ${out}`).match(/0x[0-9a-fA-F]{64}|\(0,/g) ?? []).length;
 check("step 2 goes through after 48 hours", first(cast(`call ${TL} "isOperationDone(bytes32)(bool)" ${D.id}`))[0] === "true");
-check("the oracle can now price $liquid into all three assets", [T.KHYPE, T.KNTQ, T.USDC].every((o) => routeLen(cfg.oracle, "getRoute(address,address)(bytes32[],uint24[])", o) === 2));
+check("the oracle can now price the coin into all three assets", [T.KHYPE, T.KNTQ, T.USDC].every((o) => routeLen(cfg.oracle, "getRoute(address,address)(bytes32[],uint24[])", o) === 2));
 check("the swapper has the three routes", [T.KHYPE, T.KNTQ, T.USDC].every((o) => routeLen(D.swapper, "getRoute(address,address)((uint8,(address,address,uint24,int24,address),bool,address)[])", o) === 2));
 check("it cannot be sent twice", fails(OWNER, `${TL} ${D.execute}`));
 
-console.log("3. the bot's reserve job now converts the $liquid (real settings)");
+console.log("3. the bot's reserve job now converts the coin (real settings)");
 p0 = pos();
 r = await until((x) => x.status === "moving" && bal(LQ, cfg.feeInbox) === 0n, 9);
 console.log(`          ${acts(r)}`);
@@ -93,12 +93,12 @@ let p1 = pos();
 const px = r.prices!.hypeUsd, liqUsd = Number(first(cast(`call ${cfg.stateView} "getSlot0(bytes32)(uint160,int24,uint24,uint24)" ${cfg.liquid!.feed}`))[1]);
 const usdIn = (Number(p0.inbox) / 1e18) * px * 1.0001 ** liqUsd * 0.8; // the 80% that goes to the allocator
 const usdOut = (Number(p1.khype - p0.khype) / 1e18) * px + (Number(p1.kntq - p0.kntq) / 1e18) * r.prices!.kntqUsd + Number(p1.usdc - p0.usdc) / 1e6;
-check("the fee inbox was emptied of $liquid", r.status === "moving" && p1.inbox === 0n && p1.alloc === 0n, `${f(p0.inbox)} -> 0`);
-check("the older splitter set its 20% aside (it follows below)", p1.cw - p0.cw === (p0.inbox * 2000n) / 10000n, `${f(p1.cw - p0.cw)} $liquid`);
+check("the fee inbox was emptied of the coin", r.status === "moving" && p1.inbox === 0n && p1.alloc === 0n, `${f(p0.inbox)} -> 0`);
+check("the older splitter set its 20% aside (it follows below)", p1.cw - p0.cw === (p0.inbox * 2000n) / 10000n, `${f(p1.cw - p0.cw)} the coin`);
 check("kHYPE was bought and locked", p1.khype > p0.khype, `+${f(p1.khype - p0.khype)} kHYPE`);
 check("KNTQ was bought and sent on to be staked", p1.kntq > p0.kntq, `+${f(p1.kntq - p0.kntq)} KNTQ`);
 check("USDC was parked", p1.usdc > p0.usdc, `+${f(p1.usdc - p0.usdc, 6)} USDC`);
-check("the conversion cost stays near Ascend's 2% plus pool fees", usdOut / usdIn > 0.955 && usdOut / usdIn < 1.01, `$${usdIn.toFixed(3)} of $liquid became $${usdOut.toFixed(3)}: ${((1 - usdOut / usdIn) * 100).toFixed(1)}% cost`);
+check("the conversion cost stays near Ascend's 2% plus pool fees", usdOut / usdIn > 0.955 && usdOut / usdIn < 1.01, `$${usdIn.toFixed(3)} of the coin became $${usdOut.toFixed(3)}: ${((1 - usdOut / usdIn) * 100).toFixed(1)}% cost`);
 
 console.log("4. the set-aside 20% is passed on and locked too, once enough has collected");
 const ccfg = { ...CREATOR_CONFIG, rpc: RPC, rpcGapMs: 0 };
@@ -113,28 +113,28 @@ r = await until((x) => x.status === "moving" && bal(LQ, cfg.allocator) === 0n, 4
 let p2 = pos();
 check("then it goes into the reserve as well", p2.cw === 0n && p2.alloc === 0n && p2.khype > p1.khype, `kHYPE +${f(p2.khype - p1.khype)} in total this round`);
 
-console.log("5. a sudden $liquid price move holds back the $liquid only; other fees still move");
+console.log("5. a sudden the coin price move holds back the coin only; other fees still move");
 const out = sh(`forge create src/adapters/UniswapV4Swapper.sol:UniswapV4Swapper --private-key ${TKEY} --rpc-url ${RPC} --broadcast --constructor-args ${TRADER} ${PM} ${T.WHYPE} 2>&1`);
 const SWAP = /Deployed to: (0x[0-9a-fA-F]{40})/.exec(out)![1];
 send(`${T.WHYPE} "deposit()" --value 5ether`);
 send(`${T.WHYPE} "approve(address,uint256)" ${SWAP} $(cast max-uint)`);
 send(`${SWAP} "setRoute(address,address,(uint8,(address,address,uint24,int24,address),bool,address)[])" ${T.WHYPE} ${LQ} "[(0,(${LQ},${T.WHYPE},8388608,200,0xe0dEF4221b9840a610D4e7d55812a79A6431a8eC),false,${Z})]"`);
-send(`${SWAP} "swap(address,address,uint256,uint256,address)" ${T.WHYPE} ${LQ} ${E(1)} 0 ${TRADER}`); // someone buys 1 HYPE of $liquid
+send(`${SWAP} "swap(address,address,uint256,uint256,address)" ${T.WHYPE} ${LQ} ${E(1)} 0 ${TRADER}`); // someone buys 1 HYPE of the coin
 fees(600_000);
 send(`${T.WHYPE} "transfer(address,uint256)" ${cfg.feeInbox} 30000000000000000`); // and 0.03 HYPE of ordinary fees arrives
 p0 = pos();
 r = await run();
 console.log(`       -> ${r.status}: ${r.reason}\n          ${acts(r)}`);
 p1 = pos();
-check("the $liquid is held back, with the reason", p1.inbox === p0.inbox && r.actions.some((a: any) => /leave .*\$liquid/.test(a.what) && /30-minute average/.test(a.note ?? "")));
+check("the coin is held back, with the reason", p1.inbox === p0.inbox && r.actions.some((a: any) => /leave .*\the coin/.test(a.what) && /30-minute average/.test(a.note ?? "")));
 check("the HYPE fees were moved all the same", p1.whype === 0n && p0.whype > 0n && p1.khype > p0.khype);
 r = await until((x) => x.status === "moving" && bal(LQ, cfg.feeInbox) === 0n, 8);
-check("once the price has settled the $liquid is converted", bal(LQ, cfg.feeInbox) === 0n && bal(LQ, cfg.allocator) === 0n);
+check("once the price has settled the coin is converted", bal(LQ, cfg.feeInbox) === 0n && bal(LQ, cfg.allocator) === 0n);
 
 console.log("6. an amount too small to be worth it waits");
 fees(68);
 r = await run();
 console.log(`       -> ${r.status}: ${r.reason}`);
-check("68 $liquid (a fraction of a cent) is left in the fee inbox", bal(LQ, cfg.feeInbox) === E(68) && !r.actions.some((a: any) => /liquid/i.test(a.what)));
+check("68 the coin (a fraction of a cent) is left in the fee inbox", bal(LQ, cfg.feeInbox) === E(68) && !r.actions.some((a: any) => /liquid/i.test(a.what)));
 console.log(failed ? `\n${failed} check(s) FAILED` : "\nall checks passed");
 process.exit(failed ? 1 : 0);

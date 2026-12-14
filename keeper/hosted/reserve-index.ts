@@ -1,7 +1,7 @@
 // Supabase Edge Function entry for the bot's reserve job.
 // Called every 10 minutes by pg_cron, 5 minutes apart from the vault keeper
 // (they share one wallet). All the logic is in reserve.ts. The drop job (drop.ts) runs right after it, with the
-// same wallet: it feeds the $liquid drop from the USDC the reserve sets aside, and does nothing until the owner
+// same wallet: it feeds the coin drop from the USDC the reserve sets aside, and does nothing until the owner
 // has set that up. The yield job (yield.ts) runs last: it passes the reserve's yield to the yield director and has
 // it split, and likewise does nothing until that is set up. Their results are stored in the same reserve_runs row.
 //

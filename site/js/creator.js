@@ -1,7 +1,7 @@
 // The creator's share, worded from what is true on-chain right now.
 //
 // What the creator receives:
-// - 10% of $liquid's share of the trading fee, paid by Ascend straight to the creator's wallet (fixed at launch)
+// - 10% of the coin's share of the trading fee, paid by Ascend straight to the creator's wallet (fixed at launch)
 // - 20% of the fee cut of vaults whose fee address is the creator-share splitter (cfg.vaults[].feeTo).
 //   Vaults opened before 17 November 2026 send their whole fee cut to the reserve, and that cannot change.
 // - 20% of the reserve's yield, once the reserve's yield contract points at the yield splitter

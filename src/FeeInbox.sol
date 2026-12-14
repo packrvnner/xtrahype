@@ -6,10 +6,10 @@ import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol
 import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
 
 /// @title FeeInbox
-/// @notice The address given to Ascend as $liquidreserve's creator-fee recipient.
+/// @notice The address given to Ascend as the coin's creator-fee recipient.
 ///
-/// Ascend fixes the recipient at launch, but most Liquid Reserve contracts need
-/// $liquidreserve's address, which only exists after launch. So this inbox is deployed
+/// Ascend fixes the recipient at launch, but most Xtrahype contracts need
+/// the coin's address, which only exists after launch. So this inbox is deployed
 /// first; fees collect here; after launch the deployer points it at the
 /// FeeRouter exactly once. From then on it is fixed forever, and anyone can
 /// forward its balance.

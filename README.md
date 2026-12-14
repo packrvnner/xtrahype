@@ -274,7 +274,7 @@ this repository yet: the vault list and the price check in the bot's vault job, 
 fee-sharing job, and the website's settings, pages and coin images. Those files also carry other
 work that has not been added here.
 
-Not deployed, although the source is here: `CreatorPayout`, `YieldRouter`, `LiquidReserveStaking`,
+Not deployed, although the source is here: `CreatorPayout`, `YieldRouter`, `CoinStaking`,
 `KinetiqRateProvider`, and the `KntqStakingVault` contract inside
 [`src/staking/KntqStakingVault.sol`](src/staking/KntqStakingVault.sol) (an earlier version of the KNTQ
 vault). They belong to the first design and are still used by tests.

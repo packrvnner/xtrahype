@@ -28,17 +28,17 @@ import {BridgeOut} from "../bridge/BridgeOut.sol";
 import {StakeAndLock} from "../hyperevm/StakeAndLock.sol";
 import {YieldUnstakeBridge} from "../hyperevm/YieldUnstakeBridge.sol";
 
-// The reserve before the $liquid token exists.
+// The reserve before the coin token exists.
 //
 // Vault fees are split 20% creator / 80% reserve. The reserve's 80% is split
 // 40 / 40 / 20: kHYPE is bought and locked on Elysium, KNTQ is bought, bridged
-// to HyperEVM, staked as sKNTQ and locked there, and the last 20% (the $liquid
+// to HyperEVM, staked as sKNTQ and locked there, and the last 20% (the coin
 // share) is turned into USDC and parked until the token exists.
 //
 // Three FeeInbox contracts act as waiting rooms. Each holds what arrives until
 // its target is set, once and for good:
 //   creatorWait  the creator's 20%                 (target set by the owner wallet)
-//   liquidWait   USDC for the $liquid share        (target set through the timelock)
+//   liquidWait   USDC for the coin share        (target set through the timelock)
 //   yieldWait    what the locked assets earn       (target set through the timelock)
 //
 // Four deployments, each one transaction through the CREATE2 factory, so every
@@ -206,7 +206,7 @@ contract ReserveLaunchB {
             address(a.yieldWait())
         );
         // 40% kHYPE -> locked here. 40% KNTQ -> bridge -> sKNTQ locked on HyperEVM.
-        // 20% USDC -> waits for the $liquid token.
+        // 20% USDC -> waits for the coin token.
         allocator = new InflowAllocator(
             a.swapConfig(),
             reserve,

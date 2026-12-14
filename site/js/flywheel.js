@@ -18,15 +18,15 @@ function stations(S) {
   return [
   {
     cap: "Trade", big: "2%", small: "of every trade", title: "Every trade pays 2%",
-    body: "$liquid trades against HYPE on Ascend with a 2% fee, on buys and sells. Ascend takes its cut from the first 1%. The rest is $liquid's share, which Ascend calls the creator allocation. It does not go to the creator: step 2 shows where it goes.",
-    parts: (b) => [["$liquid's share (split in step 2)", 0.01 + b.creator], ["Ascend protocol", b.protocol], ["Ascend coin support (buys $liquid)", b.support]],
-    bullets: ["The fee is paid in <b>HYPE</b>, the pair asset.", "Ascend's share shrinks as market cap grows, so $liquid's share rises from <b>1.35%</b> to <b>1.75%</b> of every trade.", "Launch liquidity is <b>locked</b> by Ascend."],
+    body: "the coin trades against HYPE on Ascend with a 2% fee, on buys and sells. Ascend takes its cut from the first 1%. The rest is the coin's share, which Ascend calls the creator allocation. It does not go to the creator: step 2 shows where it goes.",
+    parts: (b) => [["the coin's share (split in step 2)", 0.01 + b.creator], ["Ascend protocol", b.protocol], ["Ascend coin support (buys the coin)", b.support]],
+    bullets: ["The fee is paid in <b>HYPE</b>, the pair asset.", "Ascend's share shrinks as market cap grows, so the coin's share rises from <b>1.35%</b> to <b>1.75%</b> of every trade.", "Launch liquidity is <b>locked</b> by Ascend."],
   },
   {
     cap: "Split", big: "25·25·50", small: "holders · burn · reserve", title: "The fee splits three ways",
-    body: "Ascend splits $liquid's share by rules fixed at launch. A quarter pays holders, a quarter buys and burns $liquid, and half is paid out: 80% of that half to the reserve's fee contract and 20% to the creator.",
-    parts: () => [["Holders", 25], ["Buy and burn $liquid", 25], [toReserve, 40], ["Creator's wallet", 10]],
-    bullets: [`The creator's wallet gets <b>10%</b> of $liquid's share. The other <b>90%</b> goes to holders, burns${fl.drop ? ", the locked reserve and the drop" : " and the locked reserve"}.`, "These settings <b>can't be changed</b> after launch.", "Anyone can trigger each step; no one can redirect it."],
+    body: "Ascend splits the coin's share by rules fixed at launch. A quarter pays holders, a quarter buys and burns the coin, and half is paid out: 80% of that half to the reserve's fee contract and 20% to the creator.",
+    parts: () => [["Holders", 25], ["Buy and burn the coin", 25], [toReserve, 40], ["Creator's wallet", 10]],
+    bullets: [`The creator's wallet gets <b>10%</b> of the coin's share. The other <b>90%</b> goes to holders, burns${fl.drop ? ", the locked reserve and the drop" : " and the locked reserve"}.`, "These settings <b>can't be changed</b> after launch.", "Anyone can trigger each step; no one can redirect it."],
   },
   {
     cap: "Lock", big: fl.mix, small: fl.split.map((p) => p.tag).join(" · "), title: fl.full ? "Nine tenths are locked for good" : "The reserve locks it for good",
@@ -35,7 +35,7 @@ function stations(S) {
     bullets: fl.drop
       ? [
           "<b>The drop</b> is a wallet run by the protocol's bot, shown as the vessel on the home page. It is <b>not locked</b>. It is a wallet because Ascend pays holder rewards to wallets only.",
-          `The drop is full at <b>${share(fl.capShare)}</b> of the $liquid that has not been burned${fl.cap ? ` (${amount(fl.cap)} today)` : ""}. After that, the same tenth is <b>burned</b> instead.`,
+          `The drop is full at <b>${share(fl.capShare)}</b> of the coin that has not been burned${fl.cap ? ` (${amount(fl.cap)} today)` : ""}. After that, the same tenth is <b>burned</b> instead.`,
           ...(fl.hypeOnly ? [`Until ${esc(fl.since)} the reserve also took in staked KNTQ. What was locked then <b>stays locked</b> on HyperEVM, and a fee paid in KNTQ still sends 40% of itself there.`] : []),
           "This split is set by contracts the <b>48-hour timelock</b> controls, so the owner can change it, in public and two days ahead. What is already locked can't be taken out.",
         ]
@@ -54,7 +54,7 @@ function stations(S) {
         bullets: [
           fl.sharesText ? `Of the director's part today: ${esc(fl.sharesText)}.` : "The director's shares are read from the chain when the page loads.",
           "The owner can <b>change the shares at any time</b>, including to zero. A new destination takes the <b>48-hour timelock</b>.",
-          "Every share except compounding buys <b>$liquid</b>. A reward pool pays it out over <b>7 days</b> to people who deposited their staking token there.",
+          "Every share except compounding buys <b>the coin</b>. A reward pool pays it out over <b>7 days</b> to people who deposited their staking token there.",
           "Every swap is checked against a <b>30-minute average price</b>.",
         ],
       }
@@ -66,7 +66,7 @@ function stations(S) {
       },
   {
     cap: "Tighten", big: "↻", small: "and around again", title: "Less supply, deeper liquidity",
-    body: "Burns remove $liquid for good. The reserve never sells. Vaults deepen liquidity and send 20% of their fees to the reserve. More reasons to trade mean more fees into step one.",
+    body: "Burns remove the coin for good. The reserve never sells. Vaults deepen liquidity and send 20% of their fees to the reserve. More reasons to trade mean more fees into step one.",
     bullets: ["Burned tokens sit in Ascend's <b>BurnSink</b>, a contract that can't move them.", creatorShare(S).vaultFees ? "The vaults' 20% fee goes to the reserve, less a fifth of it from vaults opened since 17 November 2026, which goes <b>to the creator</b>." : "The vaults' 20% fee goes <b>entirely to the reserve</b>. None of it goes to the creator.", "Price support comes only from <b>disclosed, rule-based</b> buybacks funded by real revenue."],
   },
   ];
@@ -81,7 +81,7 @@ function ringSvg() {
       <circle cx="${x}" cy="${y}" r="30"/><text x="${x}" y="${y}">${i + 1}</text><text class="cap" x="${lx}" y="${ly}">${esc(cap)}</text></g>`;
   }).join("");
   const rings = [250, 215].map((r) => `<circle class="orbit" cx="${C}" cy="${C}" r="${r}" opacity="0.5"/>`).join("");
-  return `<svg viewBox="0 0 560 560" role="group" aria-label="The Liquid Reserve flywheel, six steps">
+  return `<svg viewBox="0 0 560 560" role="group" aria-label="The Xtrahype flywheel, six steps">
     ${rings}<circle class="orbit" cx="${C}" cy="${C}" r="${R}"/><circle class="orbit dash" cx="${C}" cy="${C}" r="${R - 44}"/>
     <g class="runner"><circle cx="${C}" cy="${C - R}" r="4"/></g><g class="runner b"><circle cx="${C}" cy="${C - R}" r="3.2"/></g><g class="runner c"><circle cx="${C}" cy="${C - R}" r="3.2"/></g>
     ${stations}</svg>`;
@@ -95,7 +95,7 @@ function liveLine(S, i) {
     t && ["Sent to the reserve to date", usd(t.toReserveUsd)],
     r && ["Locked right now", usd(r.totalUsd)],
     r && ["Yield waiting to be harvested", usd(r.pendingUsd)],
-    t && ["$liquid burned from yield", amount(t.burnedLr)],
+    t && ["the coin burned from yield", amount(t.burnedLr)],
     S.history && ["Supply burned, all sources", S.history.supply ? pct(S.history.burned / S.history.supply, 2) : "—"],
   ][i];
   return rows ? `<div class="kv" style="margin-top:16px"><span class="label">Live</span><span>${rows[0]}</span><b class="r">${rows[1]}</b></div>` : "";
@@ -123,14 +123,14 @@ function cascadeHtml(S) {
   };
   return `<div class="tiles" style="margin-bottom:18px">
       <div class="card tile"><div class="k">Per $100 traded, locked forever</div><div class="v">${usd((f.locked / vol) * 100)}</div></div>
-      <div class="card tile"><div class="k">Per $100 traded, buys $liquid</div><div class="v">${usd((f.bought / vol) * 100)}</div></div>
+      <div class="card tile"><div class="k">Per $100 traded, buys the coin</div><div class="v">${usd((f.bought / vol) * 100)}</div></div>
       <div class="card tile"><div class="k">Per $100 traded, paid to holders</div><div class="v">${usd((f.holders / vol) * 100)}</div></div>
       <div class="card tile"><div class="k">Per $100 traded, to the creator</div><div class="v">${usd((f.creator / vol) * 100)}</div></div>
     </div>
     <div class="card cascade">
-      ${row("Trading fees", "2% of volume", f.fees, "a day", [["$liquid's share", f.alloc], ["Ascend protocol", f.ascend], ["Ascend coin support", f.support]])}
-      ${row("$liquid's share", "Ascend's \"creator allocation\", split by settings fixed at launch", f.alloc, "a day", [["Holders", f.holders], ["Buy and burn $liquid", f.buyback], [toReserve, f.reserve], ["Creator's wallet", f.creator]])}
-      ${row(toReserve, fl.full ? "nine tenths locked as staked HYPE, one tenth buys $liquid for the drop" : "converted and locked, never withdrawn", f.reserve, "a day", fl.split.map((q) => [q.short, q.share * f.reserve]))}
+      ${row("Trading fees", "2% of volume", f.fees, "a day", [["the coin's share", f.alloc], ["Ascend protocol", f.ascend], ["Ascend coin support", f.support]])}
+      ${row("the coin's share", "Ascend's \"creator allocation\", split by settings fixed at launch", f.alloc, "a day", [["Holders", f.holders], ["Buy and burn the coin", f.buyback], [toReserve, f.reserve], ["Creator's wallet", f.creator]])}
+      ${row(toReserve, fl.full ? "nine tenths locked as staked HYPE, one tenth buys the coin for the drop" : "converted and locked, never withdrawn", f.reserve, "a day", fl.split.map((q) => [q.short, q.share * f.reserve]))}
       ${row("Reserve yield", `a year of ${APR}% kHYPE yield on the reserve after 12 months`, y, "a year", fl.yieldParts.map((q) => [q.name, q.share * y]))}
     </div>`;
 }
@@ -140,7 +140,7 @@ export function view(S) {
   return `<div class="page">
     <section class="pagehead">${eyebrow("The flywheel")}<h1>Trade. Lock. <em>Earn. Burn.</em></h1>
       <p class="lede">${fl.full
-        ? `Fees flow one way. Nine tenths become staked HYPE in a reserve no one can withdraw; one tenth buys $liquid for the drop. The reserve earns yield, and the yield is divided by shares the owner sets${fl.yieldUses ? `: today between ${esc(fl.yieldUses)}` : ""}.`
+        ? `Fees flow one way. Nine tenths become staked HYPE in a reserve no one can withdraw; one tenth buys the coin for the drop. The reserve earns yield, and the yield is divided by shares the owner sets${fl.yieldUses ? `: today between ${esc(fl.yieldUses)}` : ""}.`
         : "Fees flow one way: into a reserve no one can withdraw. Only the reserve's yield ever leaves it."}</p></section>
     <section class="wheel">
       <div class="ring">${ringSvg()}<div class="core" id="core"></div></div>
@@ -156,7 +156,7 @@ export function view(S) {
       <p class="note" style="margin-top:14px">Amounts are a model at constant volume and prices, not a forecast. The yield row counts kHYPE staking yield only, at an illustrative ${APR}%, divided by today's shares, which the owner can change.</p>
     </section>
     <section class="card pad-lg"><h3>Disclosures</h3>
-      <p class="muted">The creator's wallet receives 10% of $liquid's share of the trading fee (Ascend's "creator allocation"). ${yieldText(S)} ${vaultFeeText(S)} Reserve principal can never be withdrawn, including by the team.${fl.drop ? " The drop's $liquid is held by a wallet the protocol's bot runs; it is not locked." : ""} KNTQ bridged to HyperEVM takes a day or more to arrive. The contracts have not been audited yet. Smart contracts can fail, and nothing here is financial advice. <a class="xl" href="#/docs/risks" style="font-size:13px">Read the risks ${"→"}</a></p></section>
+      <p class="muted">The creator's wallet receives 10% of the coin's share of the trading fee (Ascend's "creator allocation"). ${yieldText(S)} ${vaultFeeText(S)} Reserve principal can never be withdrawn, including by the team.${fl.drop ? " The drop's the coin is held by a wallet the protocol's bot runs; it is not locked." : ""} KNTQ bridged to HyperEVM takes a day or more to arrive. The contracts have not been audited yet. Smart contracts can fail, and nothing here is financial advice. <a class="xl" href="#/docs/risks" style="font-size:13px">Read the risks ${"→"}</a></p></section>
   </div>`;
 }
 

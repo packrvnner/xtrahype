@@ -32,7 +32,7 @@ interface IZapVault {
 }
 
 /// @title VaultZap
-/// @notice Deposit into a Liquid Reserve vault with ONE token. The zap swaps the
+/// @notice Deposit into a Xtrahype vault with ONE token. The zap swaps the
 /// right share of it for the other token in the vault's own Uniswap v4 pool,
 /// deposits both, and sends back whatever is left over, all in one transaction.
 ///

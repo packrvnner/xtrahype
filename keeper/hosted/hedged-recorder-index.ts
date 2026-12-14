@@ -78,7 +78,7 @@ export async function runRecorder(deps: { fetch: typeof fetch; env: (k: string) 
     const wait = last + cfg.gapMs - Date.now();
     if (wait > 0) await sleep(wait);
     last = Date.now();
-    const r = await deps.fetch(url, { method: "POST", headers: { "content-type": "application/json", "user-agent": "liquid-reserve-history/1" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) });
+    const r = await deps.fetch(url, { method: "POST", headers: { "content-type": "application/json", "user-agent": "xtrahype-history/1" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) });
     const j: any = await r.json();
     // Told to slow down: this run ends here and the next one carries on. Asking again would only use up more of
     // what the bots need.

@@ -24,7 +24,7 @@ interface IWrappedHype3 {
 }
 
 /// @notice The yield director, the reward pools and the feeder's hand-over function against the LIVE reserve on
-/// a copy of Elysium mainnet. The timelock's part (routes for kHYPE and USDC to $liquid, and pointing the two
+/// a copy of Elysium mainnet. The timelock's part (routes for kHYPE and USDC to the coin, and pointing the two
 /// waiting contracts) is done as the timelock.
 ///
 ///   ELYSIUM_FORK=true forge test --match-contract YieldDirectorFork -vv
@@ -98,7 +98,7 @@ contract YieldDirectorForkTest is Test {
         ORACLE.setRoute(KHYPE, LIQUID, path, fees);
         UniswapV4Swapper.Hop[] memory hops = new UniswapV4Swapper.Hop[](2);
         hops[0] = UniswapV4Swapper.Hop(UniswapV4Swapper.HopKind.V4_SWAP, khypeWhype, true, address(0)); // kHYPE in, HYPE out
-        hops[1] = UniswapV4Swapper.Hop(UniswapV4Swapper.HopKind.V4_SWAP, ascend, false, address(0)); // HYPE in, $liquid out
+        hops[1] = UniswapV4Swapper.Hop(UniswapV4Swapper.HopKind.V4_SWAP, ascend, false, address(0)); // HYPE in, the coin out
         SWAPPER.setRoute(KHYPE, LIQUID, hops);
         YIELD_REST.setTarget(address(director));
         vm.stopPrank();
@@ -143,9 +143,9 @@ contract YieldDirectorForkTest is Test {
 
     function _nothingLeft() internal view {
         assertEq(IERC20(KHYPE).balanceOf(address(director)), 0, "director holds kHYPE");
-        assertEq(IERC20(LIQUID).balanceOf(address(director)), 0, "director holds $liquid");
+        assertEq(IERC20(LIQUID).balanceOf(address(director)), 0, "director holds the coin");
         assertEq(IERC20(WHYPE).balanceOf(address(director)), 0, "director holds WHYPE");
-        assertEq(IERC20(LIQUID).balanceOf(address(feeder)), 0, "feeder holds $liquid");
+        assertEq(IERC20(LIQUID).balanceOf(address(feeder)), 0, "feeder holds the coin");
     }
 
     // ---------------------------------------------------------------------
@@ -171,7 +171,7 @@ contract YieldDirectorForkTest is Test {
         assertEq(toReserve, quarter, "a quarter is locked again, as it is");
         assertEq(IERC20(KHYPE).balanceOf(address(RESERVE)) - reserve0, quarter);
         assertGt(RESERVE.principal(KHYPE), principal0);
-        assertApproxEqRel(bought, expectLiquid, 0.01e18, "the rest buys $liquid at the average price");
+        assertApproxEqRel(bought, expectLiquid, 0.01e18, "the rest buys the coin at the average price");
         uint256 third = bought * 2500 / 7500;
         assertEq(IERC20(LIQUID).balanceOf(BOT) - drop0, third, "a quarter of the yield reaches the drop");
         assertEq(feeder.sentToDrop(), third, "and the feeder counts it");
@@ -180,7 +180,7 @@ contract YieldDirectorForkTest is Test {
         assertEq(hypePool.queuedRewards() + hypePool.rewardRate() * 7 days, third, "all of it is queued or streaming");
         _nothingLeft();
         console2.log("yield in (kHYPE wei):", khypeIn);
-        console2.log("$liquid bought (whole tokens):", bought / 1e18);
+        console2.log("the coin bought (whole tokens):", bought / 1e18);
     }
 
     function test_TheManagerSwitchesTheSharesAtOnce() public {
@@ -243,12 +243,12 @@ contract YieldDirectorForkTest is Test {
         director.setShares(bps);
         _yield(0.1 ether);
         (, uint256 bought) = director.distribute(KHYPE, type(uint256).max);
-        assertEq(IERC20(LIQUID).balanceOf(lending), bought, "half the yield reaches it as $liquid");
+        assertEq(IERC20(LIQUID).balanceOf(lending), bought, "half the yield reaches it as the coin");
         _nothingLeft();
     }
 
     function test_AStakerDepositsLiquidHype_AndEarnsLiquidOverAWeek() public {
-        // the staker stakes HYPE with Liquid Reserve (kHYPE into the liquidHYPE vault), then deposits the token
+        // the staker stakes HYPE with Xtrahype (kHYPE into the liquidHYPE vault), then deposits the token
         uint256 khype = _khypeTo(staker, 0.05 ether);
         vm.startPrank(staker);
         IERC20(KHYPE).approve(LIQUID_HYPE, khype);
@@ -268,7 +268,7 @@ contract YieldDirectorForkTest is Test {
 
         vm.prank(staker);
         hypePool.exit();
-        assertApproxEqAbs(IERC20(LIQUID).balanceOf(staker), bought, 1e7, "paid in $liquid");
+        assertApproxEqAbs(IERC20(LIQUID).balanceOf(staker), bought, 1e7, "paid in the coin");
         assertEq(IERC20(LIQUID_HYPE).balanceOf(staker), shares, "and the staking token comes back whole");
     }
 

@@ -1,5 +1,5 @@
 // Time series for the analytics page, read from Elysium events.
-// $liquid burns are read as token transfers into Ascend's BurnSink, so
+// the coin burns are read as token transfers into Ascend's BurnSink, so
 // Ascend's 25% buyback and what the drop burns once it is full are all counted,
 // whoever sent them.
 import { TOPIC, SEL, encode, addr, words, toUint, topicAddr } from "./abi.js";
@@ -23,8 +23,8 @@ const int128 = (w) => { const v = BigInt("0x" + w.slice(-32)); return v >= 1n <<
 
 // Ascend seat: emitted by harvest(); the first value is what the seat received, in the coin's pair asset.
 const SEAT_HARVEST = "0x8d9b7aba95c052dfd3204b50c01acfb39981b1e3af2180d3883b9bc6a9e5badd";
-// How $liquid's seat splits what it receives, fixed when the coin was launched: a quarter buys back and burns
-// $liquid, a quarter goes to holders, and the other half goes to the reserve (80%) and the creator (20%).
+// How the coin's seat splits what it receives, fixed when the coin was launched: a quarter buys back and burns
+// the coin, a quarter goes to holders, and the other half goes to the reserve (80%) and the creator (20%).
 const SEAT_SHARE = { buyback: 0.25, holders: 0.25 };
 
 // The drop feeder and the yield director. Topics are `cast keccak` of the signatures in src/DropFeeder.sol and
@@ -42,18 +42,18 @@ export async function loadHistory({ cfg, e }, market) {
   const P = cfg.elysium.prelaunch ?? {}, F = cfg.elysium.contracts;
   const C = { ...F, reserve: F.reserve || P.reserve, bridgeOut: F.bridgeOut || P.bridgeOut, feeRouter: F.feeRouter || P.feeSplitter };
   const T = cfg.tokens;
-  const lr = T["$liquid"]?.address, sink = cfg.elysium.burnSink;
+  const lr = T["the coin"]?.address, sink = cfg.elysium.burnSink;
   const from = "0x" + (cfg.elysium.deployBlock || cfg.elysium.historyFromBlock || 0).toString(16);
-  // Every pool $liquid trades in: Ascend's, and the vaults' own pools.
+  // Every pool the coin trades in: Ascend's, and the vaults' own pools.
   const pools = [];
-  if (cfg.pools.liquidHype) pools.push({ id: cfg.pools.liquidHype.toLowerCase(), liquid0: !!cfg.pools.liquidReserveIsCurrency0, venue: "Ascend" });
-  for (const v of cfg.vaults ?? []) if (v.token1 === "$liquid" && v.pool) pools.push({ id: v.pool.toLowerCase(), liquid0: false, venue: `${v.name} ${v.feeTier} pool` });
+  if (cfg.pools.liquidHype) pools.push({ id: cfg.pools.liquidHype.toLowerCase(), liquid0: !!cfg.pools.coinIsCurrency0, venue: "Ascend" });
+  for (const v of cfg.vaults ?? []) if (v.token1 === "the coin" && v.pool) pools.push({ id: v.pool.toLowerCase(), liquid0: false, venue: `${v.name} ${v.feeTier} pool` });
   const q = (address, topics) => (has(address) ? e.request("eth_getLogs", [{ address, topics, fromBlock: from, toBlock: "latest" }]) : Promise.resolve([]));
 
   // Fewer, fuller requests (the RPC allows only a handful a second): the reserve's own events come in one
   // request and are split by contract below, and the two token reads share one multicall.
   const own = [C.reserve, C.bridgeOut, C.feeRouter].filter(has);
-  // Ascend's fee contract for $liquid (its "seat") rides in the same request: each harvest records what it received.
+  // Ascend's fee contract for the coin (its "seat") rides in the same request: each harvest records what it received.
   // So do the drop feeder and the yield director: what was bought for the drop, and each payout of the reserve's yield.
   const seat = cfg.elysium.ascend?.seat, feeder = cfg.elysium.drop?.feeder, director = cfg.elysium.flywheel?.yieldDirector;
   const watched = [...own, seat, feeder, director].filter(has);
@@ -73,7 +73,7 @@ export async function loadHistory({ cfg, e }, market) {
   for (const [s, t] of Object.entries(T)) if (t.address) sym[t.address.toLowerCase()] = s;
   const amt = (l, i = 0) => units(toUint(words(l.data)[i]));
 
-  // What Ascend's seat has received from $liquid's trading fees so far, and the shares it sets aside.
+  // What Ascend's seat has received from the coin's trading fees so far, and the shares it sets aside.
   let ascend = null;
   if (has(seat)) {
     const pair = cfg.elysium.ascend.pair ?? "HYPE", dec = T[pair]?.decimals ?? 18;
@@ -82,7 +82,7 @@ export async function loadHistory({ cfg, e }, market) {
     ascend = { pair, received, buyback: received * SEAT_SHARE.buyback, holders: received * SEAT_SHARE.holders, harvests: harvests.length };
   }
 
-  // every purchase of $liquid, by where the tokens ended up.
+  // every purchase of the coin, by where the tokens ended up.
   // A burn made inside a yield-waterfall transaction came from reserve yield;
   // any other burn came from trading fees (Ascend's buyback).
   const yieldTxs = new Set(routed.map((l) => l.transactionHash));
@@ -100,7 +100,7 @@ export async function loadHistory({ cfg, e }, market) {
   const buys = [];
   for (const l of burns) buys.push({ t: ts(l), kind: burnKind(l), amount: amt(l), tx: l.transactionHash });
   // Bought for the drop: with a fee (Fed), or with the drop's share of the yield (LiquidAdded from the director).
-  // $liquid that anyone else hands to the feeder was not bought, so it is not listed.
+  // the coin that anyone else hands to the feeder was not bought, so it is not listed.
   for (const l of fed) if (amt(l, 2) > 0) buys.push({ t: ts(l), kind: "drop", amount: amt(l, 2), tx: l.transactionHash });
   for (const l of added) if (byDirector(l) && amt(l, 0) > 0) buys.push({ t: ts(l), kind: "dropYield", amount: amt(l, 0), tx: l.transactionHash });
   // Each payout by the yield director. What it bought and did not hand to the feeder went to the reward pools
@@ -118,7 +118,7 @@ export async function loadHistory({ cfg, e }, market) {
   const principal = [];
   for (const l of deposits) {
     const s = sym[topicAddr(l.topics[1]).toLowerCase()];
-    if (s === "$liquid") buys.push({ t: ts(l), kind: "reserve", amount: amt(l, 0), tx: l.transactionHash });
+    if (s === "the coin") buys.push({ t: ts(l), kind: "reserve", amount: amt(l, 0), tx: l.transactionHash });
     if (s) principal.push({ t: ts(l), sym: s, amount: amt(l, 1), tx: l.transactionHash });
   }
   for (const l of routed) {

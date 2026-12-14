@@ -1,4 +1,4 @@
--- Supabase setup for the hosted vault keeper (project "liquid-reserve-keeper").
+-- Supabase setup for the hosted vault keeper (project "xtrahype-keeper").
 -- Applied 2026-11-14. Kept here as the record of what exists.
 
 -- 1. Run history. RLS is on with no policies, so only the function's service role can touch it.

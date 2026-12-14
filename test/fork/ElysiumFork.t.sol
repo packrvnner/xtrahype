@@ -16,7 +16,7 @@ import {SwapConfig} from "../../src/SwapConfig.sol";
 import {ISwapper} from "../../src/interfaces/ISwapper.sol";
 import {IPriceOracle} from "../../src/interfaces/IPriceOracle.sol";
 import {IRateProvider} from "../../src/interfaces/IRateProvider.sol";
-import {LiquidReserveStaking} from "../../src/LiquidReserveStaking.sol";
+import {CoinStaking} from "../../src/CoinStaking.sol";
 import {CreatorPayout} from "../../src/CreatorPayout.sol";
 import {InflowAllocator} from "../../src/InflowAllocator.sol";
 import {YieldRouter} from "../../src/YieldRouter.sol";
@@ -43,7 +43,7 @@ interface IAscendLaunchpad {
     function currentFee(PoolId id) external view returns (uint24);
 }
 
-/// @notice Runs the adapters and the whole Liquid Reserve system against real
+/// @notice Runs the adapters and the whole Xtrahype system against real
 /// Elysium mainnet state (read-only fork).
 ///
 ///   ELYSIUM_FORK=true forge test --match-path "test/fork/*" -vv
@@ -261,7 +261,7 @@ contract ElysiumForkTest is Test {
 
     // The system under test lives in storage to keep the test function small.
     address creator;
-    LiquidReserveStaking staking;
+    CoinStaking staking;
     CreatorPayout payout;
     BridgeOut bridgeOut;
     InflowAllocator allocator;
@@ -272,7 +272,7 @@ contract ElysiumForkTest is Test {
     function _deployOnFork() internal {
         creator = makeAddr("creator");
         SwapConfig cfg = new SwapConfig(address(this), ISwapper(address(swapper)), IPriceOracle(address(oracle)), 100);
-        staking = new LiquidReserveStaking(IERC20(COIN));
+        staking = new CoinStaking(IERC20(COIN));
         payout = new CreatorPayout(cfg, creator, USDC, WHYPE, KNTQ, COIN);
         bridgeOut = new BridgeOut(
             IL2GatewayRouter(L2_GATEWAY_ROUTER), IERC20(KNTQ), KNTQ_ON_HYPEREVM, makeAddr("StakeAndLock on HyperEVM"), 100e18

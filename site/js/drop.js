@@ -1,5 +1,5 @@
-// The drop: a wallet the protocol's bot runs, which collects $liquid bought with a tenth of every fee until it
-// holds 5% of the $liquid that has not been burned; after that every such purchase is burned instead. The home
+// The drop: a wallet the protocol's bot runs, which collects the coin bought with a tenth of every fee until it
+// holds 5% of the coin that has not been burned; after that every such purchase is burned instead. The home
 // page's vessel shows its level once it is live. Everything here is read from the chain: the token's supply, what
 // sits at Ascend's burn address, what the drop's wallet holds, and what the feeder contract says it has sent.
 //
@@ -28,7 +28,7 @@ function destinations(ret) {
 
 /** One request. Null when the site's config names no drop. `live` only once the reserve's set-aside share really points at the feeder. */
 export async function loadDrop({ cfg, e }) {
-  const d = cfg.elysium.drop, liquid = cfg.tokens["$liquid"]?.address, sink = cfg.elysium.burnSink;
+  const d = cfg.elysium.drop, liquid = cfg.tokens["the coin"]?.address, sink = cfg.elysium.burnSink;
   if (!d?.feeder || !d?.wallet || !liquid || !sink) return null;
   const wait = cfg.elysium.prelaunch?.liquidWait;
   const calls = [
@@ -81,5 +81,5 @@ export function dropHud(S) {
   const d = S.drop, full = d.level >= 1;
   const share = d.level > 0 && d.level < 0.1 ? pct(d.level, 2) : pct(d.level, 1);
   return `<div><div class="label">The drop${full ? " · full, new buys burn" : ""}</div><div class="fig">${esc(share)}<small>full</small></div></div>
-    <div class="chips"><span class="chip"><b>${esc(amount(d.held))}</b> of ${esc(amount(d.cap))} $liquid</span><span class="chip">burned <b>${esc(amount(d.burnedAll))}</b></span></div>`;
+    <div class="chips"><span class="chip"><b>${esc(amount(d.held))}</b> of ${esc(amount(d.cap))} the coin</span><span class="chip">burned <b>${esc(amount(d.burnedAll))}</b></span></div>`;
 }

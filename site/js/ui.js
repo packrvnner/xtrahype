@@ -1,12 +1,12 @@
 // Shared UI pieces: brand mark, icons, navigation model, small HTML helpers.
 import { short } from "./format.js";
 
-export const X_HANDLE = "xliquidreserve";
+export const X_HANDLE = "m00nxbt";
 export const X_URL = `https://x.com/${X_HANDLE}`;
 
 export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
-/** The Liquid Reserve mark: a droplet, with a small glint where the light catches it. */
+/** The Xtrahype mark: a droplet, with a small glint where the light catches it. */
 export const DROP = "M32 5.85C41.35 19.45 49 29.65 49 39A17 17 0 0 1 15 39C15 29.65 22.65 19.45 32 5.85Z";
 export const GLINT = "M21.6 40.2C22.1 44.9 25 48.6 29.2 50";
 export const mark = (size = 34, id = "m") => `<svg class="mark" width="${size}" height="${size}" viewBox="0 0 64 64" aria-hidden="true">
@@ -60,7 +60,7 @@ export const val = (x, f) => (x === undefined || x === null || (typeof x === "nu
 export const eyebrow = (t) => `<div class="eyebrow">${t}</div>`;
 
 /** Stat tile: label · value · sub (optional sparkline html). */
-/** Buy $liquid on the apps that list it (deployment.json "buy"). */
+/** Buy the coin on the apps that list it (deployment.json "buy"). */
 // Each place to buy shows its own logo (a file in site/logos/, because the site only loads images from itself).
 // If a logo is missing or fails to load, the button simply shows its text.
 export const buyLinks = (cfg, cls = "btn") => (cfg.buy ?? []).map((b) => `<a class="${cls}" href="${esc(b.url)}" target="_blank" rel="noopener">${b.logo ? `<img class="blogo" src="${esc(b.logo)}" alt="" />` : ""}${esc(b.label ?? `Buy on ${b.name}`)}</a>`).join("");

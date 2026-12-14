@@ -1,8 +1,8 @@
-// Runs the bot's vault job against a self-balancing $liquid vault (LiquidityVaultV3) on a LOCAL anvil
+// Runs the bot's vault job against a self-balancing the coin vault (LiquidityVaultV3) on a LOCAL anvil
 // fork of Elysium (never a real network):
 //   anvil --fork-url https://rpc.elysium.kinetiq.xyz --port 8597
 //   npx tsx hosted/test-v3-fork.ts
-// $liquid has no outside market, so before moving a range the bot compares the vault's pool with
+// the coin has no outside market, so before moving a range the bot compares the vault's pool with
 // Ascend's pool. The test vault has narrow ranges (±4%) so a small trade pushes it out of range.
 import { Wallet, utils } from "ethers";
 import { execSync } from "node:child_process";
@@ -29,7 +29,7 @@ const deploy = (contract: string, args: string) => {
 const snap = cast("rpc evm_snapshot").replace(/"/g, "");
 try {
   cast("rpc evm_mine");
-  console.log("1. a narrow self-balancing vault on the 2% $liquid pool, swapping in Ascend's pool");
+  console.log("1. a narrow self-balancing vault on the 2% the coin pool, swapping in Ascend's pool");
   const V = deploy("src/vaults/LiquidityVaultV3.sol:LiquidityVaultV3",
     `"((${Z},${LIQUID},20000,200,${Z}),${PM},${TRADER},${WHYPE},${TRADER},${KEEPER},test,test,2,2,0,(${LIQUID},${WHYPE},8388608,200,${LAUNCHPAD}),20000)"`);
   send(`${V} "deposit(uint256,uint256,uint256,address)" 1 100000000000000000 0 ${TRADER} --value 0.1ether`);
@@ -54,12 +54,12 @@ try {
   const asc = swapper(`(${LIQUID},${WHYPE},8388608,200,${LAUNCHPAD})`, false);
   const buy = (sw: string, wei: string) => send(`${sw} "swap(address,address,uint256,uint256,address)" ${WHYPE} ${LIQUID} ${wei} 0 ${TRADER}`);
   const settle = () => { for (let i = 0; i < 6; i++) { cast("rpc evm_increaseTime 130"); cast("rpc evm_mine"); } };
-  const cfg: Config = { ...CONFIG, rpc: RPC, rpcGapMs: 0, vaults: [{ name: "test HYPE-$liquid", address: V, pool: OWN_POOL, dec0: 18, dec1: 18, swaps: true,
+  const cfg: Config = { ...CONFIG, rpc: RPC, rpcGapMs: 0, vaults: [{ name: "test HYPE-the coin", address: V, pool: OWN_POOL, dec0: 18, dec1: 18, swaps: true,
     refPool: { name: "Ascend's pool", pool: ASCEND_POOL, invert: true, bandPct: 5 } }] };
   const run = () => runKeeper({ ethers: { Wallet, utils }, fetch, env: (k) => ({ KEEPER_PRIVATE_KEY: KEY })[k as "KEEPER_PRIVATE_KEY"] }, cfg);
   const show = (r: Report) => console.log(`       -> ${r.vaults.map((v) => `${v.action}, ${v.reason}${v.tx ? ` [${v.confirmed ? "confirmed" : "NOT confirmed"}]` : ""}`).join("; ")}`);
 
-  console.log("2. someone buys $liquid in the vault's own pool only: it leaves the range, Ascend's price does not move");
+  console.log("2. someone buys the coin in the vault's own pool only: it leaves the range, Ascend's price does not move");
   for (let i = 0; i < 60 && s.tick >= s.lo; i++) { buy(own, "5000000000000000"); s = state(); }
   check("out of range", s.tick < s.lo, `tick ${s.tick}, range [${s.lo}, ${s.hi}], Ascend ${s.ascendAsOurs}`);
   settle();

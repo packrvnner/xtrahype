@@ -2,7 +2,7 @@ import { providers, Signer, VoidSigner, Wallet } from "ethers";
 import type { Config } from "./config.js";
 import { ELYSIUM_CHAIN_ID, HYPEREVM_CHAIN_ID } from "./networks.js";
 
-const HEADERS = { "user-agent": "liquid-reserve-keeper/0.1" };
+const HEADERS = { "user-agent": "xtrahype-keeper/0.1" };
 
 export interface Chain {
   name: "Elysium" | "HyperEVM";

@@ -1,4 +1,4 @@
-// Liquid Reserve: the bot's treasury job. It looks after the bot's own wallet,
+// Xtrahype: the bot's treasury job. It looks after the bot's own wallet,
 // so the owner never has to send a particular token to a particular place.
 //
 //   Tokens sent to the bot wallet go into the reserve:
@@ -128,7 +128,7 @@ export async function runTreasury(deps: Deps, fuelInFlight: boolean, cfg: Treasu
       last = Date.now();
       const res = await deps.fetch(url, {
         method: "POST",
-        headers: { "content-type": "application/json", "user-agent": "liquid-reserve-keeper/1" },
+        headers: { "content-type": "application/json", "user-agent": "xtrahype-keeper/1" },
         body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
       });
       const j: any = await res.json();
