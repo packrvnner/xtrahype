@@ -214,8 +214,15 @@ to its Sourcify page. The same list, for programs, is
 ### Xtrahype pool hook and its price reference, Elysium (99901)
 
 The hook of Xtrahype's own Uniswap v4 pool (USDC/WHYPE, dynamic fee, tick spacing 10, pool id
-`0x079a6a5ec2aa0afd371fd5a4eaf55b7153d85c249be6f15087a804193087e1a1`) and the contracts its fee reads. These three
-are not yet checked on Sourcify; the source here is the source they were created from. Unaudited.
+`0x079a6a5ec2aa0afd371fd5a4eaf55b7153d85c249be6f15087a804193087e1a1`) and the contracts its fee reads. Unaudited.
+They are not on Sourcify yet, but building this source with solc 0.8.26 gives exactly the code on chain, metadata hash
+included (checked 14 Dec 2026). XtraHook and XlpHlFeed build from the `xlp` profile, XtraHookReference from the
+default one:
+
+```sh
+FOUNDRY_PROFILE=xlp forge build src/dex/XtraHook.sol src/xlp/XlpHlFeed.sol   # out-xlp/
+forge build src/dex/XtraHookReference.sol                                    # out/
+```
 
 | What | Address | Contract | Status |
 |---|---|---|---|
