@@ -1,6 +1,6 @@
-# Liquid Reserve
+# Xtrahype
 
-Source code behind [liquidreserve.xyz](https://liquidreserve.xyz): the smart contracts on Elysium
+Source code behind [xtrahype.xyz](https://xtrahype.xyz): the smart contracts on Elysium
 (chain 99901) and HyperEVM (chain 999), their tests, the bot that runs the routine steps, and the
 website.
 
@@ -36,7 +36,7 @@ from the code here. The section [Check it yourself](#check-it-yourself) says how
   already provide liquidity in. Three (e/acc, VOLTA, NEST) are the only liquidity in a pool of their
   own. [`script/token-vaults-data.py`](script/token-vaults-data.py) built and rehearsed their launch,
   and [`token-vaults-launch-data.json`](deployments/elysium-99901/token-vaults-launch-data.json)
-  records what was sent. Liquid Reserve has no tie to any of these coins' projects.
+  records what was sent. Xtrahype has no tie to any of these coins' projects.
 - **Hedged vault (a pilot).** [`HedgedVault`](src/hedged/HedgedVault.sol) is on HyperEVM and takes
   USDC. It holds one range of liquidity in the HYPE/USDC pool on Project X, and a short on HYPE on
   Hyperliquid's exchange that is as large as the HYPE it holds, so that its value is built not to
@@ -130,7 +130,7 @@ and closes its short. Withdrawals go on as before.
   If the bot stops, the margin is not topped up and the range is not moved until someone steps in.
   Nothing guarantees that the fees are larger than what price swings, the hedge and funding cost.
 - **Tokenised stocks are other people's tokens.** wANTx and wNVDAx are wrapped xStocks issued by a
-  third party. Liquid Reserve is not connected to the issuer or to the companies named, and the issuer
+  third party. Xtrahype is not connected to the issuer or to the companies named, and the issuer
   restricts where its tokens are offered. Read the issuer's terms.
 - **The bridge.** Moving tokens from Elysium to HyperEVM takes a day or more.
 - **The website and the bot run on hosting services.** This repository cannot prove which code they
@@ -210,6 +210,25 @@ to its Sourcify page. The same list, for programs, is
 | Reward pool for liquidKNTQ | [`0xf37fa9E2826b394E8484854523aBc5102f150A44`](https://repo.sourcify.dev/99901/0xf37fa9E2826b394E8484854523aBc5102f150A44) | [`RewardPool`](src/staking/RewardPool.sol) | In use |
 | KNTQ staking queue | [`0x14e2EdfBc51c94dba6b858c6B3dF5b2227A5E74C`](https://repo.sourcify.dev/99901/0x14e2EdfBc51c94dba6b858c6B3dF5b2227A5E74C) | [`KntqStakeQueue`](src/staking/KntqStakeQueue.sol) | In use |
 | Per-batch box used by the queue | [`0xdD42ca8F3550153bCCC22855D9DE47724FcC9443`](https://repo.sourcify.dev/99901/0xdD42ca8F3550153bCCC22855D9DE47724FcC9443) | [`StakeBox`](src/staking/KntqStakeQueue.sol) | In use |
+
+### Xtrahype pool hook and its price reference, Elysium (99901)
+
+The hook of Xtrahype's own Uniswap v4 pool (USDC/WHYPE, dynamic fee, tick spacing 10, pool id
+`0x079a6a5ec2aa0afd371fd5a4eaf55b7153d85c249be6f15087a804193087e1a1`) and the contracts its fee reads. Unaudited.
+They are not on Sourcify yet, but building this source with solc 0.8.26 gives exactly the code on chain, metadata hash
+included (checked 14 Dec 2026). XtraHook and XlpHlFeed build from the `xlp` profile, XtraHookReference from the
+default one:
+
+```sh
+FOUNDRY_PROFILE=xlp forge build src/dex/XtraHook.sol src/xlp/XlpHlFeed.sol   # out-xlp/
+forge build src/dex/XtraHookReference.sol                                    # out/
+```
+
+| What | Address | Contract | Status |
+|---|---|---|---|
+| Pool hook (dynamic LP fee: base, size and drift fees; `getCurrentFee` gives the exact fee of a swap) | `0xA38Bd13327A704cf2e48f7B2b27d6a7A20e42080` | [`XtraHook`](src/dex/XtraHook.sol) | In use |
+| Reference price (600 s average of Aerodrome's USDC/WHYPE pool, held within 0.5% of Hyperliquid's price) | `0x23273Bb656cB1Aab2c5B55de283cE1A52C3fFCbD` | [`XtraHookReference`](src/dex/XtraHookReference.sol) | In use |
+| Hyperliquid HYPE price, relayed from HyperEVM | `0x6491DaB1f567438c137464b03FB1897F213870AE` | [`XlpHlFeed`](src/xlp/XlpHlFeed.sol) | In use |
 
 ### HyperEVM (999)
 
@@ -306,8 +325,8 @@ Needs [Foundry](https://getfoundry.sh) (built and tested with forge 1.9.0). The 
 Uniswap v4-core v4.0.0.
 
 ```bash
-git clone --recurse-submodules https://github.com/packrvnner/liquid-reserve
-cd liquid-reserve
+git clone --recurse-submodules https://github.com/packrvnner/xtrahype
+cd xtrahype
 forge build
 forge test
 ```
@@ -357,7 +376,7 @@ short and margin in line) are sent by a bot.
 
 ## The website
 
-[`site/`](site/) is the source of liquidreserve.xyz: plain HTML, CSS and JavaScript with no build
+[`site/`](site/) is the source of xtrahype.xyz: plain HTML, CSS and JavaScript with no build
 step. [`site/deployment.json`](site/deployment.json) holds the addresses it reads. The key in
 [`site/js/vaultchart.js`](site/js/vaultchart.js) is the public key of the hosted service behind the
 charts. Every visitor's browser receives it. It is not a wallet key.
@@ -398,4 +417,4 @@ to their owners.
 ## Reporting a problem
 
 If you find a fault in a contract, please report it privately before publishing it: send a direct
-message to [@xliquidreserve](https://x.com/xliquidreserve) on X.
+message to [@xtrahypexyz](https://x.com/xtrahypexyz) on X.

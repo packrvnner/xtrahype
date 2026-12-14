@@ -23,6 +23,15 @@ optimizer_runs = 1
 out = "out-kntqvault"
 cache_path = "cache-kntqvault"
 
+# src/dex/XtraHook.sol and src/xlp/XlpHlFeed.sol (Xtrahype's pool hook and its Hyperliquid price feed on Elysium)
+# were created from this profile; src/dex/XtraHookReference.sol from the default one.
+#   FOUNDRY_PROFILE=xlp forge build src/dex/XtraHook.sol src/xlp/XlpHlFeed.sol
+[profile.xlp]
+optimizer_runs = 1
+via_ir = true
+out = "out-xlp"
+cache_path = "cache-xlp"
+
 [rpc_endpoints]
 elysium = "https://rpc.elysium.kinetiq.xyz"
 hyperevm = "https://rpc.hyperliquid.xyz/evm"
